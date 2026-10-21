@@ -1,0 +1,25 @@
+{
+    "name": "llm-privacy-guard",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": ".."
+    },
+    "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+    "containerEnv": {
+        "UV_PROJECT_ENVIRONMENT": "/home/vscode/.venv"
+    },
+    "remoteEnv": {
+        "PATH": "/home/vscode/.venv/bin:${containerEnv:PATH}"
+    },
+    "postCreateCommand": "uv sync --frozen --extra dev",
+    "forwardPorts": [8000],
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "python.defaultInterpreterPath": "/home/vscode/.venv/bin/python"
+            },
+            "extensions": ["ms-python.python", "charliermarsh.ruff"]
+        }
+    },
+    "remoteUser": "vscode"
+}

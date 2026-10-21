@@ -1,0 +1,17 @@
+# Project Knowledge Base
+
+These pages describe the implemented anonymization service: its purpose,
+domain model, runtime behavior, public contracts, and limitations.
+
+## Reading Order
+
+1. [Baseline](BASELINE.md): the problem, supported operations, and scope.
+2. [Domain model](DOMAINS.md): documents, protected values, markers, and mappings.
+3. [Architecture](ARCHITECTURE.md): components, dependencies, and lifecycle.
+4. [Processing workflows](WORKFLOWS.md): how each operation transforms a document.
+5. [API](API.md): exact input, output, and error formats.
+6. [Model configuration](CONFIGURATION.md): the gateway protocol and model settings.
+7. [Correctness and limitations](QUALITY.md): enforced checks and model-dependent behavior.
+
+The descriptions refer to the implementation through relative source links.
+They distinguish runtime validation from behavior requested in model prompts.
