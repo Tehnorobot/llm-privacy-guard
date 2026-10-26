@@ -6,7 +6,7 @@
 |---|---|---|
 | Application entry | [main.py](../main.py) | Expose the ASGI application |
 | HTTP boundary | [api/app.py](../api/app.py) | Validate incoming models, dispatch operations, translate errors |
-| Document operations | [services/privacy_guard.py](../services/privacy_guard.py) | Select instructions, parse results, check document consistency |
+| Document operations | [services/privacy_guard.py](../services/privacy_guard.py) | Validate detections, replace source spans, restore mapped markers |
 | Inference client | [models/llms/litellm_model.py](../models/llms/litellm_model.py) | Send asynchronous generation requests and validate completion structure |
 | Runtime settings | [models/config.py](../models/config.py) | Read the gateway address, key, and model name |
 | Instructions | [prompts](../prompts) | Define anonymization and restoration behavior |
@@ -17,12 +17,8 @@
 ```text
 HTTP request
   -> TextDocument or AnonymizedDocument validation
-  -> PrivacyGuard.anonymize() or PrivacyGuard.deanonymize()
-  -> PrivacyGuard._generate(): prompt + output schema + input document
-  -> LiteLLM.generate(): asynchronous Chat Completions call
-  -> completion structure and finish-reason validation
-  -> output JSON model validation
-  -> operation-specific consistency checks
+  -> PrivacyGuard.anonymize(): detect values through LiteLLM, then replace locally
+     or PrivacyGuard.deanonymize(): restore known markers locally
   -> JSON response
 ```
 
@@ -51,10 +47,11 @@ not itself create a network connection. See [Model configuration](CONFIGURATION.
 1. Strict document schemas reject invalid client input before generation.
 2. The inference client validates the gateway's completion envelope and rejects
    unfinished or content-less results.
-3. The guard validates the generated JSON against the operation's output schema.
-4. The guard applies checks specific to anonymization or restoration.
+3. The guard validates generated detections against its internal output schema.
+4. The guard validates source membership and conflicting types before replacement.
 5. HTTP handlers map known failures to fixed public error responses.
 
 There is no automatic retry, alternate-model selection, output repair, or
-multi-call orchestration. A valid operation makes one generation request.
+multi-call orchestration. Anonymization makes one generation request; restoration
+makes none.
 Detailed algorithms are described in [Processing workflows](WORKFLOWS.md).

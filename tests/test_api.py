@@ -60,11 +60,14 @@ def api():
     return open_api
 
 
-def test_round_trip_uses_two_llm_calls_and_preserves_document(api):
+def test_round_trip_uses_one_llm_call_and_preserves_document(api):
     original = " \nJohn Smith: contact me.\n\t"
     anonymized = {"text": " \n<PERSON_1>: contact me.\n\t", "metadata": metadata()}
     restored = {"text": original}
-    with api([json.dumps(anonymized), json.dumps(restored)]) as (client, calls):
+    with api([json.dumps({"values": [{"original": "John Smith", "type": "PERSON"}]})]) as (
+        client,
+        calls,
+    ):
         result = client.post("/v1/anonymize", json={"text": original})
         assert result.status_code == 200
         assert result.json() == anonymized
@@ -72,7 +75,7 @@ def test_round_trip_uses_two_llm_calls_and_preserves_document(api):
         assert result.status_code == 200
         assert result.json() == restored
 
-    assert len(calls) == 2
+    assert len(calls) == 1
     for request in calls:
         assert request.url.path == "/v1/chat/completions"
         assert request.headers["authorization"] == "Bearer test-key"
@@ -91,26 +94,25 @@ def test_contextual_restoration_and_unknown_markers(api):
         "text": 'This is <PERSON_1> account. Keep <UNKNOWN_9> and <PII id="7" />.',
         "metadata": metadata(),
     }
-    restored = {"text": 'This is John Smith\'s account. Keep <UNKNOWN_9> and <PII id="7" />.'}
-    with api([json.dumps(restored)]) as (client, calls):
+    restored = {"text": 'This is John Smith account. Keep <UNKNOWN_9> and <PII id="7" />.'}
+    with api([]) as (client, calls):
         response = client.post("/v1/deanonymize", json=document)
         assert response.status_code == 200
         assert response.json() == restored
-        assert len(calls) == 1
-        assert json.loads(json.loads(calls[0].content)["messages"][1]["content"]) == document
+        assert len(calls) == 0
 
 
 @pytest.mark.parametrize("text", ["", " \n\t", "Plain text </think> and <UNKNOWN_2>. 🦉"])
 def test_no_entities_preserves_content(api, text):
     anonymized = {"text": text, "metadata": {"schema_version": 1, "mapping": {}}}
-    with api([json.dumps(anonymized), json.dumps({"text": text})]) as (client, calls):
+    with api([json.dumps({"values": []})]) as (client, calls):
         response = client.post("/v1/anonymize", json={"text": text})
         assert response.status_code == 200
         assert response.json() == anonymized
         restored = client.post("/v1/deanonymize", json=anonymized)
         assert restored.status_code == 200
         assert restored.json() == {"text": text}
-        assert len(calls) == 2
+        assert len(calls) == 1
 
 
 @pytest.mark.parametrize(
@@ -142,12 +144,19 @@ def test_invalid_requests_do_not_call_model(api, path, payload):
     "output",
     [
         "not JSON: secret-provider-output",
-        '```json\n{"text": "secret-provider-output"}\n```',
+        '```json\n{"values": []}\n```',
         json.dumps({"text": "<PERSON_1>"}),
-        json.dumps({"text": 5, "metadata": metadata()}),
-        json.dumps({"text": "<PERSON_1>", "metadata": metadata("Invented Name")}),
-        json.dumps({"text": "John Smith", "metadata": metadata()}),
-        json.dumps({"text": "<PERSON_1>", "metadata": {"schema_version": 1, "mapping": {}}}),
+        json.dumps({"values": [{"original": "Invented Name", "type": "PERSON"}]}),
+        json.dumps({"values": [{"original": "John Smith", "type": "UNSUPPORTED"}]}),
+        json.dumps({"values": [{"original": "", "type": "PERSON"}]}),
+        json.dumps(
+            {
+                "values": [
+                    {"original": "John Smith", "type": "PERSON"},
+                    {"original": "John Smith", "type": "ADDRESS"},
+                ]
+            }
+        ),
     ],
 )
 def test_invalid_anonymization_results_are_not_returned(api, output):
@@ -159,21 +168,31 @@ def test_invalid_anonymization_results_are_not_returned(api, output):
         assert "Invented Name" not in response.text
 
 
-def test_existing_marker_cannot_be_reused_for_anonymization(api):
-    output = {"text": "<PERSON_1> and <PERSON_1>", "metadata": metadata()}
+def test_existing_marker_is_skipped_for_anonymization(api):
+    output = {"values": [{"original": "John Smith", "type": "PERSON"}]}
     with api([json.dumps(output)]) as (client, _):
         response = client.post("/v1/anonymize", json={"text": "<PERSON_1> and John Smith"})
-        assert response.status_code == 502
+        assert response.status_code == 200
+        assert response.json()["text"] == "<PERSON_1> and <PERSON_2>"
+        assert response.json()["metadata"]["mapping"]["<PERSON_2>"]["original"] == "John Smith"
 
 
-@pytest.mark.parametrize("result", ["Contact John. ", "Contact John. <UNKNOWN_8>"])
-def test_llm_cannot_drop_or_change_unknown_markers(api, result):
-    with api([json.dumps({"text": result})]) as (client, _):
+def test_detected_substring_does_not_change_existing_marker(api):
+    output = {"values": [{"original": "PERSON", "type": "PERSON"}]}
+    with api([json.dumps(output)]) as (client, _):
+        response = client.post("/v1/anonymize", json={"text": "<PERSON_1> and PERSON"})
+        assert response.status_code == 200
+        assert response.json()["text"] == "<PERSON_1> and <PERSON_2>"
+
+
+def test_unknown_markers_are_preserved(api):
+    with api([]) as (client, _):
         response = client.post(
             "/v1/deanonymize",
             json={"text": "Contact <PERSON_1>. <UNKNOWN_9>", "metadata": metadata()},
         )
-        assert response.status_code == 502
+        assert response.status_code == 200
+        assert response.json()["text"] == "Contact John Smith. <UNKNOWN_9>"
 
 
 @pytest.mark.parametrize("status", [400, 401, 429, 500])
@@ -224,12 +243,50 @@ def test_truncated_or_reasoning_only_response_is_rejected(api, choice):
 def test_large_document_is_sent_whole_once(api):
     text = "Plain text.\n" * 10_000
     output = {"text": text, "metadata": {"schema_version": 1, "mapping": {}}}
-    with api([json.dumps(output)]) as (client, calls):
+    with api([json.dumps({"values": []})]) as (client, calls):
         response = client.post("/v1/anonymize", json={"text": text})
         assert response.status_code == 200
         assert response.json() == output
         assert len(calls) == 1
         assert json.loads(json.loads(calls[0].content)["messages"][1]["content"])["text"] == text
+
+
+def test_repeated_values_and_overlap_use_literal_replacements(api):
+    source = "Иван Петров, Иван и Иван Петров.\n ivan@example.com"
+    values = {
+        "values": [
+            {"original": "Иван", "type": "PERSON"},
+            {"original": "Иван Петров", "type": "PERSON"},
+            {"original": "ivan@example.com", "type": "EMAIL"},
+        ]
+    }
+    with api([json.dumps(values, ensure_ascii=False)]) as (client, calls):
+        response = client.post("/v1/anonymize", json={"text": source})
+        assert response.status_code == 200
+        data = response.json()
+        assert data["text"] == "<PERSON_1>, <PERSON_2> и <PERSON_1>.\n <EMAIL_1>"
+        assert data["metadata"]["mapping"]["<PERSON_1>"]["original"] == "Иван Петров"
+        assert data["metadata"]["mapping"]["<PERSON_2>"]["original"] == "Иван"
+        restored = client.post("/v1/deanonymize", json=data)
+        assert restored.json() == {"text": source}
+        assert len(calls) == 1
+
+
+def test_unused_mapping_and_single_pass_restoration(api):
+    document = {
+        "text": "<PERSON_1> and <UNKNOWN_9>",
+        "metadata": {
+            "schema_version": 1,
+            "mapping": {
+                "<PERSON_1>": {"original": "<PERSON_2>", "type": "PERSON"},
+                "<PERSON_2>": {"original": "Unused", "type": "PERSON"},
+            },
+        },
+    }
+    with api([]) as (client, calls):
+        response = client.post("/v1/deanonymize", json=document)
+        assert response.json() == {"text": "<PERSON_2> and <UNKNOWN_9>"}
+        assert calls == []
 
 
 @pytest.mark.parametrize(

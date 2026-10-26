@@ -35,11 +35,11 @@ Example response:
 }
 ```
 
-The model generates the anonymized text and metadata together. Each original
-value must be an exact source substring. Newly generated markers must not
-conflict with the source and must have corresponding mapping entries.
-Every mapping key must occur in the result. If no data is hidden, the expected
-result is unchanged text with an empty mapping.
+The model returns a list of exact source values and categories. The service
+generates the anonymized text and metadata by literal replacement. Every exact
+occurrence is replaced; the longest detected value wins at an overlap. New
+markers do not conflict with the source. With no detected values, the text is
+unchanged and the mapping is empty.
 
 The initial prompt targets names, phone numbers, email and postal addresses,
 dates of birth, personal identifiers, bank accounts, card numbers, IP addresses,
@@ -85,19 +85,13 @@ Example response:
 
 ```json
 {
-  "text": "This is John Smith's account. Keep <UNKNOWN_7> unchanged."
+  "text": "This is John Smith account. Keep <UNKNOWN_7> unchanged."
 }
 ```
 
-The LLM restores known values and adjusts names to the sentence context.
-Phone numbers and other exact identifiers must be restored verbatim.
-Unknown markers remain ordinary text. Their presence is not an input error;
-if the model removes or changes them, the generated result is rejected.
-Unused mapping entries are allowed. The result contains only `text`.
-
-The prompts require preserving other content, whitespace, line breaks, and the
-document's language. These are generation instructions; the baseline does not
-prove preservation of every character outside replacements.
+The service restores known markers literally, without a model call or grammatical
+adjustment. Unknown markers remain ordinary text. Unused mapping entries are
+allowed. The result contains only `text`. All other characters are preserved.
 
 ## Errors
 

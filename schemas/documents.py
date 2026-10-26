@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -26,3 +26,23 @@ class TextDocument(StrictModel):
 
 class AnonymizedDocument(TextDocument):
     metadata: Metadata
+
+
+class DetectedValue(StrictModel):
+    original: str = Field(min_length=1)
+    type: Literal[
+        "PERSON",
+        "PHONE",
+        "EMAIL",
+        "ADDRESS",
+        "DATE_OF_BIRTH",
+        "PERSONAL_ID",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "IP_ADDRESS",
+        "TOKEN",
+    ]
+
+
+class DetectionResult(StrictModel):
+    values: list[DetectedValue]
