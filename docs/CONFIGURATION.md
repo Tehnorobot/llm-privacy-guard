@@ -16,8 +16,8 @@ connection values prevent construction of the normal runtime client. The model
 name is captured as the client's default when its module is imported. Existing
 clients do not observe subsequent environment changes.
 
-Both operations share the configured model. There is no per-request model
-selection and no built-in provider routing beyond the configured gateway.
+Only anonymization uses the configured model. Restoration is local. There is no
+per-request model selection or built-in provider routing beyond the gateway.
 
 ## Generation Request
 

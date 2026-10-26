@@ -7,7 +7,7 @@ anonymization. The baseline has three distinct correctness concerns:
 
 1. Detection: whether protected mentions were found without unnecessary masking.
 2. Transformation: whether replacements and metadata preserve the document's facts.
-3. Restoration: whether the correct original entities and grammatical forms return.
+3. Restoration: whether known markers return their stored original spelling.
 
 The service checks selected structural conditions. It relies on the model for
 semantic correctness and the detection policy described in [Domain model](DOMAINS.md).
@@ -18,9 +18,9 @@ semantic correctness and the detection policy described in [Domain model](DOMAIN
 |---|---|
 | Client input | One object, required fields, strict field types, no extra fields, supported metadata version, marker and category syntax |
 | Completion | SDK response structure, a choice, `finish_reason=stop`, string message content |
-| Generated JSON | Exact output model for the selected operation |
-| Anonymization | New marker tokens have mappings; mapping markers do not collide with the source and occur in the output; originals occur in the source |
-| Restoration | Unknown input tokens are retained in at least their original counts; known mapping keys do not remain in the output |
+| Generated JSON | Exact internal detection model for anonymization |
+| Anonymization | Detected values occur in the source, supported types, no conflicting types, deterministic literal replacement and collision-free markers |
+| Restoration | Known markers replaced literally in one pass; unknown text retained |
 
 Failures produce the public errors documented in [API](API.md). Provider bodies,
 invalid model content, and validation details are not copied into those responses.
@@ -31,27 +31,20 @@ The following are requested by the prompts but not independently established
 by the code:
 
 - complete detection of protected values and correct category assignment;
-- replacement of every occurrence and consistent reuse of markers;
-- preservation of all non-protected content, meaning, whitespace, and language;
-- correct identity and grammatical form during restoration;
-- exact recovery of phone numbers and other fixed identifiers;
+- correct choice of which values need protection;
 - treating document instructions as data rather than following them.
 
-A successful response therefore does not certify that no private value remains.
-Similarly, a recovered name can satisfy the JSON format and still be incorrect.
+A successful response does not certify that no private value remains. Literal
+replacement does guarantee preservation of source characters outside selected
+spans, while literal restoration can produce the wrong grammatical case in a
+new sentence.
 
 ## Validation Limits
 
-Original-value validation uses substring membership, not a reference annotation
-or a complete reconstruction of replacement spans. It does not prove that a
-value was replaced at the right location or that its original no longer appears.
-Marker and category syntax are checked separately; category semantics are not
-inferred from the marker name by code.
-
-Unknown-token validation requires at least the input occurrence count of each
-exact bracket token. It does not establish full character-level preservation of surrounding
-text. Known-marker validation rejects unresolved keys but does not determine
-whether the generated replacement names the right person.
+Original-value validation uses exact substring membership, not reference
+annotations. All non-overlapping exact occurrences are replaced, with longest
+values preferred at overlaps. This can replace a value in a context where it
+was not intended as sensitive. Category semantics still depend on the model.
 
 An empty mapping can be structurally valid even when the model missed protected
 data. The service does not verify that caller-supplied metadata belongs to a
@@ -59,9 +52,10 @@ particular document or user.
 
 ## Interpretation of Results
 
-Server contract tests establish routing, serialization, validation, and failure
-handling with controlled model responses. They do not measure live-model recall,
-precision, grammatical accuracy, or usefulness for subsequent text-processing tasks.
+Server contract tests establish routing, serialization, validation, exact
+replacement, restoration, and failure handling with controlled model responses.
+They do not measure live-model detection recall, precision, or usefulness for
+subsequent text-processing tasks.
 
 Those properties require reviewed documents and expected outputs. They should be
 considered separately: reliable serialization does not imply complete detection,

@@ -14,10 +14,9 @@ format is used for anonymization output and restoration input.
 
 A protected value is information selected for replacement, such as a person's
 name or phone number. A mention is a particular occurrence of that value.
-Repeated mentions with exactly the same spelling should use the same marker.
-Different source forms should have separate markers so their exact originals
-remain available. The baseline does not store a separate identity linking those
-forms and does not expose character offsets or a list of detected mentions.
+All exact occurrences of a detected value use the same marker. Different source
+forms use separate markers. At an overlap, the longest detected value wins. The
+service does not link different forms to one identity or expose mention offsets.
 
 ## Protection Categories
 
@@ -37,8 +36,8 @@ The [anonymization prompt](../prompts/anonymization.py) requests these categorie
 | `TOKEN` | Access secrets and credentials |
 
 Ordinary dates, amounts, and public organization names are not protected solely
-because they occur. Detection is contextual and performed by the LLM. The schema
-checks category-name syntax; it does not restrict the field to this category list.
+because they occur. Detection is contextual and performed by the LLM. Its internal
+result schema restricts types to this list; public metadata checks category syntax.
 
 ## Marker
 
@@ -47,9 +46,8 @@ A marker is a replacement string such as `<PERSON_1>`. Mapping keys match
 The number is a document-local label, not a global identity. The same marker may
 refer to different people in independent documents.
 
-New markers must not already occur in the source text. The service checks this
-for every returned mapping entry. Pre-existing marker-like text can remain
-ordinary text if no mapping entry assigns it a new meaning.
+New markers never reuse a token present in the source text. Pre-existing
+marker-like text can remain ordinary text if no mapping entry assigns it meaning.
 
 ## Mapping and Metadata
 
@@ -66,8 +64,7 @@ prove that it belongs to the supplied text.
 
 ## Restored Text
 
-Restored text is the input text after known markers have been replaced by the
-LLM. Names and proper nouns can be inflected according to sentence context,
-including Russian grammatical cases. This is contextual restoration, not a
-promise of character-for-character equality for every source/response pair.
+Restored text is the input text after known markers have been replaced literally
+with stored originals. No grammatical inflection is performed. A direct round
+trip restores the source character for character when detection is valid.
 The response contains only `text` and does not modify or return the mapping.

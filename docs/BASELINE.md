@@ -17,22 +17,20 @@ It does not mean irreversible removal of information or encryption.
 | Anonymization | One document's text | Transformed text and restoration metadata |
 | Restoration | Text containing markers and its metadata | Restored text |
 
-One configured LLM performs both operations with separate English instructions.
-The service sends the complete document in one generation request. It checks
-formats and selected consistency conditions around the model's result.
+One configured LLM detects protected values in the complete document. The service
+validates that detection list and performs literal replacement and restoration
+in code. Anonymization uses one generation request; restoration uses none.
 
-The baseline intentionally leaves entity detection, replacement, and contextual
-restoration to the LLM. There is no separate rules-based detector or deterministic
-replacement engine. This makes model behavior the starting point for comparing
-future implementations under the same [API contract](API.md).
+Entity detection remains model-dependent. There is no separate rules-based detector.
+Deterministic replacement and restoration preserve all text outside selected
+occurrences under the same [API contract](API.md).
 
 ## Text Behavior
 
-The anonymization prompt requests changes only to protected values. Other
-content, formatting, whitespace, and the original language should remain intact.
-Restoration may adjust a name's grammatical form to the new sentence while
-preserving the underlying identity. Exact identifiers such as phone numbers
-should retain their original spelling.
+The model returns exact protected substrings and types, not edited text. All exact
+occurrences are replaced, using the longest candidate where values overlap.
+Restoration inserts the stored original spelling literally; it does not inflect
+names to fit a new sentence.
 
 Unknown markers are ordinary text. They are not resolved by guessing and are
 not rejected merely because they are absent from the mapping.

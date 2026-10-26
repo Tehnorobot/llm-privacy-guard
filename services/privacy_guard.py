@@ -1,16 +1,21 @@
 import json
 import re
-from collections import Counter
 from typing import TypeVar
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from models.llms.litellm_model import InvalidLLMResponse, LiteLLM
 from prompts.anonymization import ANONYMIZATION_PROMPT
-from prompts.deanonymization import DEANONYMIZATION_PROMPT
-from schemas.documents import MARKER_PATTERN, AnonymizedDocument, TextDocument
+from schemas.documents import (
+    MARKER_PATTERN,
+    AnonymizedDocument,
+    DetectionResult,
+    MappingEntry,
+    Metadata,
+    TextDocument,
+)
 
-ResultDocument = TypeVar("ResultDocument", bound=TextDocument)
+ResultDocument = TypeVar("ResultDocument", bound=BaseModel)
 
 
 class PrivacyGuard:
@@ -33,29 +38,53 @@ class PrivacyGuard:
             raise InvalidLLMResponse
 
     async def anonymize(self, document: TextDocument) -> AnonymizedDocument:
-        result = await self._generate(document, ANONYMIZATION_PROMPT, AnonymizedDocument)
-        for marker in re.findall(MARKER_PATTERN, result.text):
-            if marker not in result.metadata.mapping and marker not in document.text:
+        detected = await self._generate(document, ANONYMIZATION_PROMPT, DetectionResult)
+        types: dict[str, str] = {}
+        for value in detected.values:
+            if value.original not in document.text:
                 raise InvalidLLMResponse
-        for marker, entry in result.metadata.mapping.items():
-            if marker in document.text:
+            previous = types.setdefault(value.original, value.type)
+            if previous != value.type:
                 raise InvalidLLMResponse
-            if marker not in result.text:
-                raise InvalidLLMResponse
-            if entry.original not in document.text:
-                raise InvalidLLMResponse
-        return result
+
+        if not types:
+            return AnonymizedDocument(
+                text=document.text, metadata=Metadata(schema_version=1, mapping={})
+            )
+
+        # Alternation chooses the longest candidate at the leftmost position.
+        pattern = re.compile(
+            "|".join(re.escape(value) for value in sorted(types, key=len, reverse=True))
+        )
+        mapping: dict[str, MappingEntry] = {}
+        markers: dict[str, str] = {}
+        next_number: dict[str, int] = {}
+        reserved = [match.span() for match in re.finditer(MARKER_PATTERN, document.text)]
+
+        def replace(match: re.Match[str]) -> str:
+            original = match.group()
+            if any(match.start() < end and match.end() > start for start, end in reserved):
+                return original
+            if original not in markers:
+                kind = types[original]
+                number = next_number.get(kind, 1)
+                marker = f"<{kind}_{number}>"
+                while marker in document.text:
+                    number += 1
+                    marker = f"<{kind}_{number}>"
+                next_number[kind] = number + 1
+                markers[original] = marker
+                mapping[marker] = MappingEntry(original=original, type=kind)
+            return markers[original]
+
+        text = pattern.sub(replace, document.text)
+        return AnonymizedDocument(text=text, metadata=Metadata(schema_version=1, mapping=mapping))
 
     async def deanonymize(self, document: AnonymizedDocument) -> TextDocument:
-        result = await self._generate(document, DEANONYMIZATION_PROMPT, TextDocument)
         mapping = document.metadata.mapping
-        unknown = Counter(
-            marker for marker in re.findall(r"<[^<>\r\n]+>", document.text) if marker not in mapping
+        if not mapping:
+            return TextDocument(text=document.text)
+        pattern = re.compile("|".join(re.escape(marker) for marker in mapping))
+        return TextDocument(
+            text=pattern.sub(lambda match: mapping[match.group()].original, document.text)
         )
-        for marker, count in unknown.items():
-            if result.text.count(marker) < count:
-                raise InvalidLLMResponse
-        for marker in mapping:
-            if marker in result.text:
-                raise InvalidLLMResponse
-        return result

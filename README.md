@@ -3,12 +3,12 @@
 ## Purpose
 
 LLM Privacy Guard is a baseline service for reversible text anonymization.
-A configured LLM detects protected values, replaces them with document-local
-markers, and returns restoration metadata. A second operation restores known
-values from that metadata, allowing grammatical adjustment to the sentence.
+A configured LLM detects protected values. The service replaces their exact
+occurrences with document-local markers and returns restoration metadata. A
+second operation restores known markers literally from that metadata.
 
-Each request contains one complete text document. Both operations use the same
-model through LiteLLM, with separate English system instructions. The caller
+Each request contains one complete text document. Detection uses one model call
+through LiteLLM; restoration uses no model call. The caller
 retains metadata; the service does not keep document history or a mapping store.
 
 ## Project Knowledge
