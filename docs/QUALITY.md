@@ -16,7 +16,7 @@ semantic correctness and the detection policy described in [Domain model](DOMAIN
 
 | Boundary | Checks implemented |
 |---|---|
-| Client input | One object, required fields, strict field types, no extra fields, supported metadata version, marker and category syntax |
+| Client input | One object, required fields, strict field types, no extra fields, marker and category syntax |
 | Completion | SDK response structure, a choice, `finish_reason=stop`, string message content |
 | Generated JSON | Exact output model for the selected operation |
 | Anonymization | New marker tokens have mappings; mapping markers do not collide with the source and occur in the output; originals occur in the source |
@@ -66,3 +66,11 @@ precision, grammatical accuracy, or usefulness for subsequent text-processing ta
 Those properties require reviewed documents and expected outputs. They should be
 considered separately: reliable serialization does not imply complete detection,
 and correct restoration cannot recover information the model failed to preserve.
+
+The implemented [evaluation protocol](EVALUATION.md) measures actual masking
+against reviewed source spans and restoration after text changes through an
+independent LLM judge. Contract tests use simulated models; they establish the
+pipeline's counting, artifact handling, failure behavior, and continuation logic,
+not the live quality of anonymization, language detection, or judging. Source
+exclusions and judge calibration must be reviewed before interpreting benchmark
+results. Transformation fact preservation remains prompt-dependent.

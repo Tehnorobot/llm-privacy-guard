@@ -1,0 +1,42 @@
+models:
+  judge:
+    name: ${LITELLM_JUDGE_MODEL}
+    api_key_env: LITELLM_API_KEY
+    temperature: 0.0
+  language_detector:
+    name: nlpai-lab/MixLID
+    path: models/weights/mixlid
+    max_length: 8192
+    stride: 64
+
+system:
+  name: baseline
+  base_url: http://127.0.0.1:8000
+  endpoints:
+    anonymize: /v1/anonymize
+    deanonymize: /v1/deanonymize
+
+transformer:
+  url: http://127.0.0.1:9000/transform
+
+datasets:
+  redmadrobot:
+    processor: redmadrobot
+    path: data/redmadrobot/test.csv
+  # redact:
+  #   processor: redact
+  #   path: data/redact/pii_benchmark_full.json
+  # nemotron:
+  #   processor: nemotron
+  #   path: data/nemotron/test-00000-of-00001.parquet
+
+evaluation:
+  restoration_modes: [prepared]
+  prepared_cases: data/prepared/redmadrobot/assistant/restoration.prepared.jsonl
+  language_processing:
+    min_token_score: 0.8
+    min_language_letters: 3
+    technical_entities: [PHONE, EMAIL, PERSONAL_ID, BANK_ACCOUNT, CREDIT_CARD, IP_ADDRESS, TOKEN]
+  request_timeout_seconds: 600
+  prepared_data_dir: data/evaluation_prepared
+  artifacts_dir: artifacts/evaluation

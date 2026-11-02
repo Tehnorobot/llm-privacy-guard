@@ -5,6 +5,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from openai import APIConnectionError, APIError, APITimeoutError
 
+from diagnostics import configure_logging, error_details, install_request_logging, log_event
+from models import config
 from models.llms.litellm_model import InvalidLLMResponse, LiteLLM
 from schemas.documents import AnonymizedDocument, TextDocument
 from services.privacy_guard import PrivacyGuard
@@ -17,8 +19,13 @@ def error_response(status: int, code: str, message: str):
 def create_app(llm: LiteLLM | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
+        configure_logging("privacy_guard")
         if llm is None:
-            model = LiteLLM()
+            model = LiteLLM(
+                model_name=config.LITELLM_MODEL,
+                base_url=config.LITELLM_BASE_URL,
+                api_key=config.LITELLM_API_KEY,
+            )
         else:
             model = llm
         app.state.privacy_guard = PrivacyGuard(model)
@@ -28,6 +35,7 @@ def create_app(llm: LiteLLM | None = None) -> FastAPI:
             await model.close()
 
     app = FastAPI(title="LLM Privacy Guard", version="0.1.0", lifespan=lifespan)
+    install_request_logging(app, "privacy_guard")
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request, exception):
@@ -37,12 +45,14 @@ def create_app(llm: LiteLLM | None = None) -> FastAPI:
 
     @app.exception_handler(InvalidLLMResponse)
     async def invalid_result(request, exception):
+        log_event("privacy_guard", "invalid_llm_response", **error_details(exception))
         return error_response(
             502, "INVALID_LLM_RESPONSE", "The LLM returned an incomplete or invalid result."
         )
 
     @app.exception_handler(APIError)
     async def upstream_error(request, exception):
+        log_event("privacy_guard", "upstream_error", **error_details(exception))
         if isinstance(exception, APITimeoutError):
             return error_response(504, "LLM_TIMEOUT", "The LLM request timed out.")
         if isinstance(exception, APIConnectionError):

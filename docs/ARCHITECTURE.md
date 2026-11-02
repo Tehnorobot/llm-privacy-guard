@@ -7,7 +7,7 @@
 | Application entry | [main.py](../main.py) | Expose the ASGI application |
 | HTTP boundary | [api/app.py](../api/app.py) | Validate incoming models, dispatch operations, translate errors |
 | Document operations | [services/privacy_guard.py](../services/privacy_guard.py) | Select instructions, parse results, check document consistency |
-| Inference client | [models/llms/litellm_model.py](../models/llms/litellm_model.py) | Send asynchronous generation requests and validate completion structure |
+| Shared inference client | [models/llms/litellm_model.py](../models/llms/litellm_model.py) | Send asynchronous generation requests for the service, judge, and transformer; validate completion structure |
 | Runtime settings | [models/config.py](../models/config.py) | Read the gateway address, key, and model name |
 | Instructions | [prompts](../prompts) | Define anonymization and restoration behavior |
 | Shared contracts | [schemas/documents.py](../schemas/documents.py) | Define document, marker, and metadata formats |
@@ -42,8 +42,9 @@ local to each call. A generation contains two messages: one system instruction
 and one user payload. The service does not append earlier documents or keep a
 conversation history. Application state does not retain a document mapping.
 
-Configuration is read once at module import. Missing required settings are
-reported when the inference client is created. Importing the application does
+Service environment settings are read once at module import and passed explicitly
+to the inference client at startup. Missing required settings are reported when
+the client is created. Importing the application does
 not itself create a network connection. See [Model configuration](CONFIGURATION.md).
 
 ## Validation Boundaries
@@ -58,3 +59,25 @@ not itself create a network connection. See [Model configuration](CONFIGURATION.
 There is no automatic retry, alternate-model selection, output repair, or
 multi-call orchestration. A valid operation makes one generation request.
 Detailed algorithms are described in [Processing workflows](WORKFLOWS.md).
+
+## Independent Evaluation and Transformation
+
+[evaluation](../evaluation) calls any implementation using the configured
+anonymization and restoration endpoint paths. It uses the public document schemas
+but does not call the baseline's `PrivacyGuard` or reuse its generated restoration
+as an anonymization reference. Dataset adapters, fixed gold mappings, language
+annotations, judge calls, and offline metric calculation have separate modules.
+All three components use the same `LiteLLM` transport client with independently
+configured models. The evaluator still calls the target implementation through
+HTTP rather than invoking its document-processing logic.
+
+[transformation_service](../transformation_service) is an independent FastAPI
+application with `POST /transform`. It paraphrases masked text through LiteLLM,
+checks placeholder preservation, and returns one text document. Its model and
+listen settings belong to its own YAML file. Neither original values nor mappings
+are sent to this service by the evaluator.
+
+The evaluator has two commands: prepare shared inputs, then run all assessments
+for a target implementation. See [Evaluation protocol](EVALUATION.md) for component
+responsibilities, persisted formats, and quality metrics. Runtime process commands
+belong to the [evaluation guide](../contrib/EVALUATION_GUIDE.md).

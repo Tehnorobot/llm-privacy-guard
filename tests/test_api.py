@@ -12,7 +12,6 @@ from models.llms.litellm_model import LiteLLM
 
 def metadata(original="John Smith"):
     return {
-        "schema_version": 1,
         "mapping": {"<PERSON_1>": {"original": original, "type": "PERSON"}},
     }
 
@@ -102,7 +101,7 @@ def test_contextual_restoration_and_unknown_markers(api):
 
 @pytest.mark.parametrize("text", ["", " \n\t", "Plain text </think> and <UNKNOWN_2>. 🦉"])
 def test_no_entities_preserves_content(api, text):
-    anonymized = {"text": text, "metadata": {"schema_version": 1, "mapping": {}}}
+    anonymized = {"text": text, "metadata": {"mapping": {}}}
     with api([json.dumps(anonymized), json.dumps({"text": text})]) as (client, calls):
         response = client.post("/v1/anonymize", json={"text": text})
         assert response.status_code == 200
@@ -122,11 +121,11 @@ def test_no_entities_preserves_content(api, text):
         ("/v1/anonymize", {"text": None}),
         ("/v1/anonymize", {}),
         ("/v1/deanonymize", {"text": "<PERSON_1>"}),
-        ("/v1/deanonymize", {"text": "x", "metadata": {"schema_version": 2, "mapping": {}}}),
-        ("/v1/deanonymize", {"text": "x", "metadata": {"schema_version": True, "mapping": {}}}),
+        ("/v1/deanonymize", {"text": "x", "metadata": {}}),
+        ("/v1/deanonymize", {"text": "x", "metadata": {"mapping": []}}),
         (
             "/v1/deanonymize",
-            {"text": "x", "metadata": {"schema_version": 1, "mapping": {"": {}}}},
+            {"text": "x", "metadata": {"mapping": {"": {}}}},
         ),
     ],
 )
@@ -147,7 +146,7 @@ def test_invalid_requests_do_not_call_model(api, path, payload):
         json.dumps({"text": 5, "metadata": metadata()}),
         json.dumps({"text": "<PERSON_1>", "metadata": metadata("Invented Name")}),
         json.dumps({"text": "John Smith", "metadata": metadata()}),
-        json.dumps({"text": "<PERSON_1>", "metadata": {"schema_version": 1, "mapping": {}}}),
+        json.dumps({"text": "<PERSON_1>", "metadata": {"mapping": {}}}),
     ],
 )
 def test_invalid_anonymization_results_are_not_returned(api, output):
@@ -223,7 +222,7 @@ def test_truncated_or_reasoning_only_response_is_rejected(api, choice):
 
 def test_large_document_is_sent_whole_once(api):
     text = "Plain text.\n" * 10_000
-    output = {"text": text, "metadata": {"schema_version": 1, "mapping": {}}}
+    output = {"text": text, "metadata": {"mapping": {}}}
     with api([json.dumps(output)]) as (client, calls):
         response = client.post("/v1/anonymize", json={"text": text})
         assert response.status_code == 200

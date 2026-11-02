@@ -12,6 +12,9 @@
 Use English and repository-relative source links. Describe implemented behavior
 and distinguish model instructions from conditions actually checked by code.
 Keep execution logs and dated verification reports with change/review records.
+Document supported workflows and configuration independently of individual
+development sessions. Use reproducible setup instructions and examples that
+start from their stated prerequisites.
 
 ## What to Update
 
