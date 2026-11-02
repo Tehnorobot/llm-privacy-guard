@@ -24,7 +24,6 @@ Example response:
 {
   "text": "<PERSON_1> received a letter.",
   "metadata": {
-    "schema_version": 1,
     "mapping": {
       "<PERSON_1>": {
         "original": "John Smith",
@@ -51,7 +50,6 @@ word forms receive separate markers.
 
 | Field | Meaning |
 |---|---|
-| `schema_version` | Integer `1`; other versions and booleans are rejected. |
 | `mapping` | Object mapping markers to their original values and categories. |
 | `original` | Nonempty original value, including its original word form. |
 | `type` | Uppercase category name, such as `PERSON` or `PHONE`. |
@@ -70,7 +68,6 @@ Request:
 {
   "text": "This is <PERSON_1> account. Keep <UNKNOWN_7> unchanged.",
   "metadata": {
-    "schema_version": 1,
     "mapping": {
       "<PERSON_1>": {
         "original": "John Smith",
@@ -120,3 +117,18 @@ prove preservation of every character outside replacements.
 
 Error responses omit raw provider bodies and validation details.
 The baseline has no built-in client authentication.
+
+## Separate Transformation Service
+
+The transformation application exposes `POST /transform` on its own server.
+It accepts `{"text": "Email <EMAIL_1>."}` and returns, for example,
+`{"text": "Contact <EMAIL_1>."}`. It rejects arrays, metadata, and extra fields.
+Every angle-bracket placeholder must retain its exact spelling and occurrence
+count. Invalid generated JSON or changed placeholders produce HTTP 502 with
+`INVALID_LLM_RESPONSE`. Request and upstream errors use the same public error
+shape and status categories as above.
+
+This service receives only masked text from the evaluator. Mappings remain local
+and are supplied to the target restoration endpoint later. Semantic preservation
+depends on the transformation prompt; the server's structural validation does
+not prove that every fact is preserved. See [Evaluation](EVALUATION.md).

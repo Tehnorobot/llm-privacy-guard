@@ -12,9 +12,9 @@ directory and reads these environment variables once at module import:
 | `LITELLM_MODEL` | Exact model name exposed by the gateway |
 
 Existing environment values take precedence over `.env`. Empty or missing
-connection values prevent construction of the normal runtime client. The model
-name is captured as the client's default when its module is imported. Existing
-clients do not observe subsequent environment changes.
+connection values prevent construction of the normal runtime client. At startup,
+the API passes those settings to the shared client. Existing clients do not
+observe subsequent environment changes.
 
 Both operations share the configured model. There is no per-request model
 selection and no built-in provider routing beyond the configured gateway.
@@ -30,9 +30,27 @@ configured base URL and sends a Chat Completions request containing:
 - `response_format`: `{"type": "json_object"}`;
 - `temperature`: `0`.
 
-The gateway and model must support this protocol. The application sends no
+The gateway and model must support this protocol. The privacy guard sends no
 explicit generation-length limit and does not override the SDK timeout.
 Automatic SDK retries are disabled with `max_retries=0`.
+
+### Shared Client
+
+The privacy guard, evaluator, and transformation service all use `LiteLLM` from
+[models/llms/litellm_model.py](../models/llms/litellm_model.py). The client receives
+the model name, gateway address, key, temperature, and optional timeout as
+constructor arguments. Component startup code resolves these values from its
+own configuration; the client does not load environment or YAML settings.
+
+`generate(instructions, document, json_output=False)` sends a system instruction
+and a JSON-serialized user payload. The judge uses its default text response.
+The privacy guard and transformation service pass `json_output=True` to request
+`response_format: {"type": "json_object"}`. JSON parsing and domain validation
+belong to the calling component.
+
+Judge requests use `evaluation.request_timeout_seconds`; transformation requests
+use 600 seconds. All callers share completion validation, request diagnostics,
+disabled SDK retries, and client cleanup.
 
 ## Completion Interpretation
 
@@ -51,3 +69,40 @@ The input is neither split nor shortened. Available context and output capacity
 are properties of the configured gateway and model. A provider rejection is
 reported as an upstream failure; an unfinished generation is reported as an
 invalid model result. The baseline has no document-size negotiation protocol.
+
+## Evaluation and Transformation Configuration
+
+The independent evaluator reads project-root [config.yaml](../config.yaml).
+The judge and language detector belong in its `models` section. Target API settings belong to
+`system`, including explicit paths for both operations; `transformer.url` is the
+full transformation endpoint. Dataset paths and processor module names belong to
+`datasets`. Language post-processing thresholds and technical categories belong
+to `evaluation.language_processing`.
+
+The transformation server reads only its own
+[config.yaml](../transformation_service/config.yaml) for model and listen settings.
+The evaluator and transformation service load the project-root `.env`
+independently of the shell's current directory. Existing environment variables
+win. A model's omitted
+`base_url` uses `LITELLM_BASE_URL`; `api_key_env` defaults to `LITELLM_API_KEY`.
+The supplied evaluator YAML resolves `${LITELLM_JUDGE_MODEL}` for the judge, while
+the transformation YAML resolves `${LITELLM_TRANSFORMATION_MODEL}` for its model.
+`LITELLM_MODEL` selects only the privacy guard model. These three names are independent;
+they may identify different models on the same gateway. A literal model name in
+YAML can replace the corresponding environment reference. Explicit `base_url`
+values override the shared gateway default. Actual keys are never configuration
+fields or snapshot contents.
+
+All relative paths resolve against their containing YAML file. Unknown settings
+are rejected. Judge generation uses plain text for a strict 0–3 score; the
+transformation service requests a JSON object. Neither integration silently
+changes models or retries requests.
+
+`evaluation.restoration_modes` selects `prepared`, `service`, or both. Prepared-only
+mode requires `evaluation.prepared_cases`, with no transformer configuration or
+transformation HTTP calls. Service mode requires `transformer.url`. Inactive modes
+are omitted from requests and reports. Use a new prepared-data directory when
+changing the selection; existing comparison inputs remain fixed.
+
+See [Evaluation protocol](EVALUATION.md) for semantics and
+[Evaluation guide](../contrib/EVALUATION_GUIDE.md) for configuration and execution.

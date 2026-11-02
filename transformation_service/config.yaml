@@ -1,0 +1,8 @@
+server:
+  host: 127.0.0.1
+  port: 9000
+
+model:
+  name: ${LITELLM_TRANSFORMATION_MODEL}
+  api_key_env: LITELLM_API_KEY
+  temperature: 0.0

@@ -25,7 +25,9 @@ class PrivacyGuard:
     ) -> ResultDocument:
         schema = json.dumps(result_type.model_json_schema(), ensure_ascii=False)
         content = await self.llm.generate(
-            instructions + "\nOutput JSON Schema:\n" + schema, document.model_dump()
+            instructions + "\nOutput JSON Schema:\n" + schema,
+            document.model_dump(),
+            json_output=True,
         )
         try:
             return result_type.model_validate_json(content)

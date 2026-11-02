@@ -16,7 +16,6 @@ class MappingEntry(StrictModel):
 
 
 class Metadata(StrictModel):
-    schema_version: int = Field(ge=1, le=1)
     mapping: dict[Marker, MappingEntry]
 
 

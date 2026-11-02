@@ -53,8 +53,8 @@ ordinary text if no mapping entry assigns it a new meaning.
 
 ## Mapping and Metadata
 
-[Metadata](../schemas/documents.py) contains integer `schema_version: 1` and a
-`mapping` object. Each mapping entry contains:
+[Metadata](../schemas/documents.py) contains only a `mapping` object.
+Each mapping entry contains:
 
 - `original`: a nonempty string with the source value's exact spelling;
 - `type`: an uppercase category identifier.

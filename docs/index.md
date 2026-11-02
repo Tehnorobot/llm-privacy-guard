@@ -1,7 +1,7 @@
 # Project Knowledge Base
 
-These pages describe the implemented anonymization service: its purpose,
-domain model, runtime behavior, public contracts, and limitations.
+These pages describe the anonymization service, its independent evaluation
+pipeline, and the masked-text transformation service.
 
 ## Reading Order
 
@@ -12,6 +12,10 @@ domain model, runtime behavior, public contracts, and limitations.
 5. [API](API.md): exact input, output, and error formats.
 6. [Model configuration](CONFIGURATION.md): the gateway protocol and model settings.
 7. [Correctness and limitations](QUALITY.md): enforced checks and model-dependent behavior.
+8. [Evaluation protocol](EVALUATION.md): dataset formats, restoration modes, language
+   identification, metric formulas, and saved comparison artifacts.
+9. [Diagnostic logs](DIAGNOSTICS.md): request correlation, timing, upstream errors,
+   and log content boundaries.
 
 The descriptions refer to the implementation through relative source links.
 They distinguish runtime validation from behavior requested in model prompts.

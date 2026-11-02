@@ -16,8 +16,8 @@ Change nothing outside the replacements: preserve all whitespace, line breaks,
 punctuation, and meaning. Do not add information, summarize, or truncate the text.
 Keep the document in its original language; do not translate it.
 
-Return a JSON object with text and metadata. Set metadata.schema_version to 1.
-metadata.mapping must map each marker to an object with original (the exact
+Return a JSON object with text and metadata. Metadata must contain only mapping.
+The mapping must map each marker to an object with original (the exact
 substring from the source document) and type (the category).
 Every mapping key must appear in the anonymized text, and every newly introduced
 marker must have a mapping entry. If there is no personal data, return the source
