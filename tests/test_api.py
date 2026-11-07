@@ -244,3 +244,88 @@ def test_malformed_success_response_from_gateway(api, envelope):
         response = client.post("/v1/anonymize", json={"text": "document"})
         assert response.status_code == 502
         assert response.json()["error"]["code"] == "INVALID_LLM_RESPONSE"
+
+
+def unchanged_by_llm(text):
+    return json.dumps({"text": text, "metadata": {"mapping": {}}})
+
+
+def restore(body):
+    text = body["text"]
+    for marker, entry in body["metadata"]["mapping"].items():
+        text = text.replace(marker, entry["original"])
+    return text
+
+
+def test_rules_hide_values_the_llm_left_visible(api):
+    source = "Write to ivan@example.com or call +7 (999) 123-45-67."
+    with api([unchanged_by_llm(source)]) as (client, calls):
+        result = client.post("/v1/anonymize", json={"text": source})
+    assert result.status_code == 200
+    body = result.json()
+    assert body["text"] == "Write to <EMAIL_1> or call <PHONE_1>."
+    assert body["metadata"]["mapping"]["<EMAIL_1>"] == {
+        "original": "ivan@example.com",
+        "type": "EMAIL",
+    }
+    assert restore(body) == source
+    assert len(calls) == 1
+
+
+def test_rules_do_not_touch_what_the_llm_already_hid(api):
+    source = "Mail ivan@example.com now."
+    anonymized = {
+        "text": "Mail <EMAIL_1> now.",
+        "metadata": {"mapping": {"<EMAIL_1>": {"original": "ivan@example.com", "type": "EMAIL"}}},
+    }
+    with api([json.dumps(anonymized)]) as (client, _):
+        result = client.post("/v1/anonymize", json={"text": source})
+    assert result.json() == anonymized
+
+
+def test_rules_use_one_marker_for_a_repeated_value(api):
+    source = "Call 8 912 345 67 89 or again 8 912 345 67 89."
+    with api([unchanged_by_llm(source)]) as (client, _):
+        result = client.post("/v1/anonymize", json={"text": source})
+    body = result.json()
+    assert body["text"] == "Call <PHONE_1> or again <PHONE_1>."
+    assert list(body["metadata"]["mapping"]) == ["<PHONE_1>"]
+
+
+def test_rules_never_reuse_a_marker_from_the_source(api):
+    source = "<PHONE_1> is a template, call +7 (999) 123-45-67."
+    with api([unchanged_by_llm(source)]) as (client, _):
+        result = client.post("/v1/anonymize", json={"text": source})
+    body = result.json()
+    assert body["text"] == "<PHONE_1> is a template, call <PHONE_2>."
+    assert list(body["metadata"]["mapping"]) == ["<PHONE_2>"]
+
+
+@pytest.mark.parametrize(
+    ("source", "marker"),
+    [
+        ("Mail avto @ mail . ru please", "<EMAIL_1>"),
+        ("Card 5100 - 1111 - 2222 - 3333 is lost", "<CREDIT_CARD_1>"),
+        ("Server 199.238.24.239.", "<IP_ADDRESS_1>"),
+        ("Phone + 79623210702 now", "<PHONE_1>"),
+    ],
+)
+def test_rules_handle_tokenized_and_punctuated_values(api, source, marker):
+    with api([unchanged_by_llm(source)]) as (client, _):
+        result = client.post("/v1/anonymize", json={"text": source})
+    body = result.json()
+    assert marker in body["text"]
+    assert restore(body) == source
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "Open https://41.24.63.115:3000 and wait.",
+        "Order 1234567890 on 2026-10-30, version 1.2.3.4.5.",
+    ],
+)
+def test_rules_leave_urls_dates_and_plain_numbers_alone(api, source):
+    with api([unchanged_by_llm(source)]) as (client, _):
+        result = client.post("/v1/anonymize", json={"text": source})
+    assert result.json() == {"text": source, "metadata": {"mapping": {}}}

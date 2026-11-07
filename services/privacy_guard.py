@@ -8,7 +8,14 @@ from pydantic import ValidationError
 from models.llms.litellm_model import InvalidLLMResponse, LiteLLM
 from prompts.anonymization import ANONYMIZATION_PROMPT
 from prompts.deanonymization import DEANONYMIZATION_PROMPT
-from schemas.documents import MARKER_PATTERN, AnonymizedDocument, TextDocument
+from schemas.documents import (
+    MARKER_PATTERN,
+    AnonymizedDocument,
+    MappingEntry,
+    Metadata,
+    TextDocument,
+)
+from services.detectors import find_values
 
 ResultDocument = TypeVar("ResultDocument", bound=TextDocument)
 
@@ -46,7 +53,31 @@ class PrivacyGuard:
                 raise InvalidLLMResponse
             if entry.original not in document.text:
                 raise InvalidLLMResponse
-        return result
+        return self._hide_missed_values(document, result)
+
+    def _hide_missed_values(
+        self, document: TextDocument, result: AnonymizedDocument
+    ) -> AnonymizedDocument:
+        """Hide values that strict rules find but the LLM left visible in its text."""
+        text = result.text
+        mapping = dict(result.metadata.mapping)
+        markers = {entry.original: marker for marker, entry in mapping.items()}
+        taken = set(mapping) | set(re.findall(MARKER_PATTERN, document.text))
+        for value, value_type in sorted(
+            find_values(document.text).items(), key=lambda item: -len(item[0])
+        ):
+            if value not in text:
+                continue
+            if value not in markers:
+                number = 1
+                while f"<{value_type}_{number}>" in taken:
+                    number += 1
+                marker = f"<{value_type}_{number}>"
+                taken.add(marker)
+                markers[value] = marker
+                mapping[marker] = MappingEntry(original=value, type=value_type)
+            text = text.replace(value, markers[value])
+        return AnonymizedDocument(text=text, metadata=Metadata(mapping=mapping))
 
     async def deanonymize(self, document: AnonymizedDocument) -> TextDocument:
         result = await self._generate(document, DEANONYMIZATION_PROMPT, TextDocument)
