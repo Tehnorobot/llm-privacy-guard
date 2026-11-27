@@ -1,3 +1,4 @@
+import asyncio
 import json
 import re
 from collections import Counter
@@ -5,6 +6,7 @@ from typing import TypeVar
 
 from pydantic import ValidationError
 
+from diagnostics import log_event
 from models.llms.litellm_model import InvalidLLMResponse, LiteLLM
 from prompts.anonymization import ANONYMIZATION_PROMPT
 from prompts.deanonymization import DEANONYMIZATION_PROMPT
@@ -15,14 +17,63 @@ from schemas.documents import (
     Metadata,
     TextDocument,
 )
-from services.detectors import find_values
+from services.detectors import DetectedSpan, find_rule_spans, resolve_spans
+from services.ner import SpanDetector, get_default_ner_detector
 
 ResultDocument = TypeVar("ResultDocument", bound=TextDocument)
 
 
+def _extract_llm_spans(source: str, result: AnonymizedDocument) -> list[DetectedSpan] | None:
+    """Align markers in the LLM output back to exact character spans in source.
+
+    Returns None if the LLM output does not reconstruct source verbatim.
+    """
+    mapping = result.metadata.mapping
+    if not mapping:
+        return [] if result.text == source else None
+    pattern = re.compile("|".join(re.escape(key) for key in sorted(mapping, key=len, reverse=True)))
+    parts: list[str] = []
+    spans: list[DetectedSpan] = []
+    cursor = 0
+    position = 0
+    for match in pattern.finditer(result.text):
+        prefix = result.text[cursor : match.start()]
+        marker = match.group()
+        entry = mapping[marker]
+        parts.extend((prefix, entry.original))
+        position += len(prefix)
+        spans.append(
+            DetectedSpan(
+                start=position,
+                end=position + len(entry.original),
+                type=entry.type,
+                source="llm",
+                marker=marker,
+            )
+        )
+        position += len(entry.original)
+        cursor = match.end()
+    parts.append(result.text[cursor:])
+    if "".join(parts) != source:
+        return None
+    return spans
+
+
 class PrivacyGuard:
-    def __init__(self, llm: LiteLLM):
+    def __init__(
+        self,
+        llm: LiteLLM,
+        *,
+        ner_detector: SpanDetector | None = None,
+        use_ner: bool = True,
+    ):
         self.llm = llm
+        if ner_detector is not None:
+            self.ner_detector: SpanDetector | None = ner_detector
+        elif use_ner:
+            self.ner_detector = get_default_ner_detector()
+        else:
+            self.ner_detector = None
 
     async def _generate(
         self,
@@ -53,31 +104,52 @@ class PrivacyGuard:
                 raise InvalidLLMResponse
             if entry.original not in document.text:
                 raise InvalidLLMResponse
-        return self._hide_missed_values(document, result)
+        return await self._hide_missed_values(document, result)
 
-    def _hide_missed_values(
+    async def _hide_missed_values(
         self, document: TextDocument, result: AnonymizedDocument
     ) -> AnonymizedDocument:
-        """Hide values that strict rules find but the LLM left visible in its text."""
-        text = result.text
+        """Merge LLM spans with rule-based and NER detections to hide missed values."""
+        llm_spans = _extract_llm_spans(document.text, result)
+        if llm_spans is None:
+            log_event(
+                "privacy_guard",
+                "hybrid_post_detection_skipped",
+                reason="llm_alignment_mismatch",
+            )
+            return result
+
+        rule_spans = find_rule_spans(document.text)
+        ner_spans: list[DetectedSpan] = []
+        if self.ner_detector is not None:
+            ner_spans = await asyncio.to_thread(self.ner_detector.find_spans, document.text)
+        resolved = resolve_spans([*llm_spans, *rule_spans, *ner_spans])
+        if len(resolved) == len(llm_spans):
+            return result
+
         mapping = dict(result.metadata.mapping)
         markers = {entry.original: marker for marker, entry in mapping.items()}
         taken = set(mapping) | set(re.findall(MARKER_PATTERN, document.text))
-        for value, value_type in sorted(
-            find_values(document.text).items(), key=lambda item: -len(item[0])
-        ):
-            if value not in text:
-                continue
-            if value not in markers:
-                number = 1
-                while f"<{value_type}_{number}>" in taken:
-                    number += 1
-                marker = f"<{value_type}_{number}>"
-                taken.add(marker)
-                markers[value] = marker
-                mapping[marker] = MappingEntry(original=value, type=value_type)
-            text = text.replace(value, markers[value])
-        return AnonymizedDocument(text=text, metadata=Metadata(mapping=mapping))
+        parts: list[str] = []
+        cursor = 0
+        for span in resolved:
+            parts.append(document.text[cursor : span.start])
+            if span.source == "llm" and span.marker is not None:
+                parts.append(span.marker)
+            else:
+                value = document.text[span.start : span.end]
+                if value not in markers:
+                    number = 1
+                    while f"<{span.type}_{number}>" in taken:
+                        number += 1
+                    marker = f"<{span.type}_{number}>"
+                    taken.add(marker)
+                    markers[value] = marker
+                    mapping[marker] = MappingEntry(original=value, type=span.type)
+                parts.append(markers[value])
+            cursor = span.end
+        parts.append(document.text[cursor:])
+        return AnonymizedDocument(text="".join(parts), metadata=Metadata(mapping=mapping))
 
     async def deanonymize(self, document: AnonymizedDocument) -> TextDocument:
         result = await self._generate(document, DEANONYMIZATION_PROMPT, TextDocument)

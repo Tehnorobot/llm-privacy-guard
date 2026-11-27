@@ -19,7 +19,7 @@ semantic correctness and the detection policy described in [Domain model](DOMAIN
 | Client input | One object, required fields, strict field types, no extra fields, marker and category syntax |
 | Completion | SDK response structure, a choice, `finish_reason=stop`, string message content |
 | Generated JSON | Exact output model for the selected operation |
-| Anonymization | New marker tokens have mappings; mapping markers do not collide with the source and occur in the output; originals occur in the source |
+| Anonymization | New marker tokens have mappings; mapping markers do not collide with the source and occur in the output; originals occur in the source; hybrid post-detection reconciles missed rule/NER spans without altering LLM masks (skipped with a diagnostic event if the LLM output does not align verbatim to source) |
 | Restoration | Unknown input tokens are retained in at least their original counts; known mapping keys do not remain in the output |
 
 Failures produce the public errors documented in [API](API.md). Provider bodies,

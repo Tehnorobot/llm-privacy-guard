@@ -37,8 +37,10 @@ The [anonymization prompt](../prompts/anonymization.py) requests these categorie
 | `TOKEN` | Access secrets and credentials |
 
 Ordinary dates, amounts, and public organization names are not protected solely
-because they occur. Detection is contextual and performed by the LLM. The schema
-checks category-name syntax; it does not restrict the field to this category list.
+because they occur. Contextual detection is performed by the LLM, supplemented
+by strict regex rules (`CREDIT_CARD`, `EMAIL`, `IP_ADDRESS`, `PHONE`) and local
+`PERSON` NER. The schema checks category-name syntax; it does not restrict the
+field to this category list.
 
 ## Marker
 

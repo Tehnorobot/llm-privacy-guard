@@ -12,11 +12,21 @@
    Marker-like strings already present in the source can remain ordinary text.
 7. For every mapping entry, check that its marker did not occur in the source,
    its marker occurs in the output, and its exact `original` occurs in the source.
-8. Return the generated text and metadata together.
+8. Run hybrid post-detection on the source text: strict regex rules
+   (`CREDIT_CARD`, `EMAIL`, `IP_ADDRESS`, `PHONE`) and, when local weights and
+   `torch`/`transformers` are available, local `PERSON` BERT NER
+   ([services/detectors.py](../services/detectors.py), [services/ner.py](../services/ner.py)).
+9. Reconcile candidate spans with deterministic priority (`llm > rule > ner`),
+   merging overlapping same-tier spans of the same type and allocating collision-free
+   markers for newly hidden values while preserving exact reversibility.
+10. Return the generated text and metadata together.
 
-The LLM performs the actual detection and replacement. The guard validates the
-returned structures without independently reconstructing the anonymized text.
-No character offsets are required or computed by this baseline.
+The LLM handles context-dependent and ambiguous entities, while rules and optional
+local BERT NER (`min_score=0.95`) catch missed structured identifiers and person
+names without altering what the LLM already masked. When local NER weights or
+optional `torch`/`transformers` dependencies are not installed, post-detection
+gracefully runs with rules only. Public organizations are excluded from NER to
+match the shared protection policy.
 
 ### Example
 

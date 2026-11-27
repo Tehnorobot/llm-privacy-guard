@@ -53,3 +53,17 @@ uv run --frozen --extra dev ruff format --check .
 ```
 
 These checks use simulated gateway responses and require no real credentials.
+
+## Optional Local BERT NER Weights
+
+Hybrid anonymization automatically enables local `PERSON` NER (`Gherman/bert-base-NER-Russian`,
+`min_score=0.95`) when the `evaluation` extra (`torch`, `transformers`) is installed and
+model weights exist in `models/weights/bert-base-ner-russian`. Without them, the service
+logs `ner_disabled` and runs with LLM plus regex rules.
+
+To install the optional dependencies and download the weights locally:
+
+```bash
+uv sync --frozen --extra evaluation --extra dev
+uv run --frozen --extra evaluation python -c 'from huggingface_hub import snapshot_download; snapshot_download("Gherman/bert-base-NER-Russian", local_dir="models/weights/bert-base-ner-russian")'
+```

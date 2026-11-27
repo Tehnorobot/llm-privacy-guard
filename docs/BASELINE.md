@@ -21,10 +21,12 @@ One configured LLM performs both operations with separate English instructions.
 The service sends the complete document in one generation request. It checks
 formats and selected consistency conditions around the model's result.
 
-The baseline intentionally leaves entity detection, replacement, and contextual
-restoration to the LLM. There is no separate rules-based detector or deterministic
-replacement engine. This makes model behavior the starting point for comparing
-future implementations under the same [API contract](API.md).
+The original baseline left entity detection, replacement, and contextual
+restoration solely to the LLM. The current hybrid implementation keeps the same
+[API contract](API.md) and LLM-based contextual handling while adding
+post-detection regex rules (`CREDIT_CARD`, `EMAIL`, `IP_ADDRESS`, `PHONE`),
+local neural `PERSON` NER, and span reconciliation to hide values missed by
+the LLM.
 
 ## Text Behavior
 

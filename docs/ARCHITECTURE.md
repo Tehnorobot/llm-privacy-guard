@@ -6,7 +6,9 @@
 |---|---|---|
 | Application entry | [main.py](../main.py) | Expose the ASGI application |
 | HTTP boundary | [api/app.py](../api/app.py) | Validate incoming models, dispatch operations, translate errors |
-| Document operations | [services/privacy_guard.py](../services/privacy_guard.py) | Select instructions, parse results, check document consistency |
+| Document operations | [services/privacy_guard.py](../services/privacy_guard.py) | Select instructions, parse results, check document consistency, reconcile hybrid detections |
+| Rule detectors & span resolution | [services/detectors.py](../services/detectors.py) | Strict regex detection for structured identifiers and deterministic span conflict resolution |
+| Local NER | [services/ner.py](../services/ner.py) | Optional local BERT NER (`Gherman/bert-base-NER-Russian`) for `PERSON` spans when local weights and `evaluation` dependencies are available |
 | Shared inference client | [models/llms/litellm_model.py](../models/llms/litellm_model.py) | Send asynchronous generation requests for the service, judge, and transformer; validate completion structure |
 | Runtime settings | [models/config.py](../models/config.py) | Read the gateway address, key, and model name |
 | Instructions | [prompts](../prompts) | Define anonymization and restoration behavior |

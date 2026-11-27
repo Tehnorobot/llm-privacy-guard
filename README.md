@@ -4,8 +4,10 @@
 
 LLM Privacy Guard is a service for reversible text anonymization.
 A configured LLM detects protected values, replaces them with document-local
-markers, and returns restoration metadata. A second operation restores known
-values from that metadata, allowing grammatical adjustment to the sentence.
+markers, and returns restoration metadata; hybrid post-detection (strict regex
+rules and local `PERSON` NER) hides missed values without altering LLM masks.
+A second operation restores known values from that metadata, allowing
+grammatical adjustment to the sentence.
 
 Each request contains one complete text document. Both operations use the same
 model through LiteLLM, with separate English system instructions. The caller
@@ -34,7 +36,7 @@ Start with the [knowledge base](docs/index.md).
 |---|---|
 | `main.py` | Application entry point |
 | `api/` | HTTP boundary and application lifecycle |
-| `services/` | Document processing and consistency checks |
+| `services/` | Document processing, hybrid detectors, local NER, and consistency checks |
 | `models/` | Inference client and connection settings |
 | `prompts/` | English operation instructions |
 | `schemas/` | Shared text and metadata contracts |

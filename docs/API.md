@@ -34,11 +34,14 @@ Example response:
 }
 ```
 
-The model generates the anonymized text and metadata together. Each original
-value must be an exact source substring. Newly generated markers must not
-conflict with the source and must have corresponding mapping entries.
-Every mapping key must occur in the result. If no data is hidden, the expected
-result is unchanged text with an empty mapping.
+The model generates the initial anonymized text and metadata together; hybrid
+post-detection (strict regex rules for `CREDIT_CARD`, `EMAIL`, `IP_ADDRESS`,
+`PHONE`, and optional local `PERSON` BERT NER) then hides missed values with
+collision-free markers (`llm > rule > ner` priority). Each original value must
+be an exact source substring. Newly generated markers must not conflict with
+the source and must have corresponding mapping entries. Every mapping key must
+occur in the result. If no data is hidden, the expected result is unchanged
+text with an empty mapping.
 
 The initial prompt targets names, phone numbers, email and postal addresses,
 dates of birth, personal identifiers, bank accounts, card numbers, IP addresses,
