@@ -4,10 +4,11 @@ Start with [docs/index.md](docs/index.md). Read the baseline, domain model,
 architecture, processing workflows, and API pages before changing their behavior.
 For model integration, also read configuration and correctness boundaries.
 
-The baseline processes one document per request. An LLM generates both
-anonymization and restoration; metadata stays with the caller. Unknown markers
-remain ordinary text. Preserve these contracts and update the relevant project
-knowledge when behavior changes.
+The service processes one document per request. An LLM generates anonymization
+and contextual restoration for non-exact categories, while empty/markerless
+inputs and exact-identifier-only restorations run deterministically. Metadata
+stays with the caller. Unknown markers remain ordinary text. Preserve these
+contracts and update the relevant project knowledge when behavior changes.
 
 Development setup, Git workflow, checks, and documentation conventions are in
 [contrib](contrib/CONTRIBUTING.md), the

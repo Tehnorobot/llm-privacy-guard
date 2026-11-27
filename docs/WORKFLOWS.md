@@ -33,17 +33,35 @@ shortcut that bypasses the LLM.
 ## Restoration
 
 1. Validate input as `AnonymizedDocument`, including metadata and mapping entries.
-2. Select `DEANONYMIZATION_PROMPT` and the `TextDocument` output model.
-3. Send the input text and its mapping to the model with the output schema.
-4. Parse the completion content into `TextDocument`.
-5. Find angle-bracket tokens in the input that are not mapping keys. For each,
-   require at least the same number of exact occurrences in the output.
-6. Reject an output that still contains any known mapping key.
-7. Return the restored text without metadata.
+2. If the text is empty or the mapping is empty, return the input text unchanged
+   without calling the LLM.
+3. Normalize minor casing, spacing, or hyphen alterations of angle-bracket tokens
+   that unambiguously match a single key in `metadata.mapping` (for example,
+   `< person_1 >` → `<PERSON_1>`), only when that exact key does not already
+   appear in the text. Unrecognized tokens and literal variants alongside an
+   exact key remain untouched.
+4. If no known mapping key appears in the normalized text, return it unchanged
+   without calling the LLM.
+5. If every present known marker belongs to the exact-identifier allowlist
+   (`PHONE`, `EMAIL`, `CREDIT_CARD`, `IP_ADDRESS`, `PERSONAL_ID`, `BANK_ACCOUNT`,
+   `TOKEN`, `DATE_OF_BIRTH`), restore all occurrences deterministically without
+   calling the LLM.
+6. Otherwise, select `DEANONYMIZATION_PROMPT` and `TextDocument`, send the
+   normalized document and its mapping to the model, and parse the JSON output.
+7. Validate the model output:
+   - every unknown angle-bracket token in the input must appear at least as many
+     times in the output;
+   - no known mapping key (or altered casing/spacing variant of one) may remain
+     in the output;
+   - every present exact-identifier original must appear at least as many times
+     as its marker occurrences plus any pre-existing literal occurrences.
+8. Return the restored text without metadata, or reject invalid model outputs
+   with a specific, PII-free `INVALID_LLM_RESPONSE` message.
 
-The unknown-token check matches `<[^<>\r\n]+>` and counts exact strings. It
-checks retention, not their positions or whether the output added duplicates.
-The known-marker check examines all supplied keys, including unused entries.
+The unknown-token check matches `<[^<>\r\n]+>` and counts exact strings. Unused
+mapping entries are allowed and ignored. Exact-identifier categories are never
+altered by the model, while `PERSON` and `ADDRESS` retain contextual grammatical
+inflection through the LLM.
 
 ### Example
 

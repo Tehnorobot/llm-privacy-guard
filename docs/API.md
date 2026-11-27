@@ -86,11 +86,19 @@ Example response:
 }
 ```
 
-The LLM restores known values and adjusts names to the sentence context.
-Phone numbers and other exact identifiers must be restored verbatim.
-Unknown markers remain ordinary text. Their presence is not an input error;
-if the model removes or changes them, the generated result is rejected.
-Unused mapping entries are allowed. The result contains only `text`.
+The service normalizes minor casing or spacing alterations of known markers
+when they unambiguously match a single mapping key and that exact key does not
+already occur in the text (for example, `< person_1 >` → `<PERSON_1>`). Empty
+texts, documents without known markers, and documents containing only
+exact-identifier markers (`PHONE`, `EMAIL`, `CREDIT_CARD`, `IP_ADDRESS`,
+`PERSONAL_ID`, `BANK_ACCOUNT`, `TOKEN`, `DATE_OF_BIRTH`) are restored
+deterministically without calling the LLM. When `PERSON`, `ADDRESS`, or custom
+category markers are present, the LLM restores them contextually while exact
+identifiers and unknown markers are verified verbatim. Unknown markers remain
+ordinary text; if the model drops or alters them, leaves a known marker
+unresolved, or alters an exact identifier, the response is rejected with HTTP
+502 and a specific, PII-free explanation. Unused mapping entries are allowed.
+The result contains only `text`.
 
 The prompts require preserving other content, whitespace, line breaks, and the
 document's language. These are generation instructions; the baseline does not
