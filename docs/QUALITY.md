@@ -20,7 +20,7 @@ semantic correctness and the detection policy described in [Domain model](DOMAIN
 | Completion | SDK response structure, a choice, `finish_reason=stop`, string message content |
 | Generated JSON | Exact output model for the selected operation |
 | Anonymization | New marker tokens have mappings; mapping markers do not collide with the source and occur in the output; originals occur in the source |
-| Restoration | Unknown input tokens are retained in at least their original counts; known mapping keys do not remain in the output |
+| Restoration | Unknown input tokens are retained in at least their original counts; known mapping keys (including casing/spacing variants) do not remain in the output; exact-identifier originals occur at least as many times as their input markers |
 
 Failures produce the public errors documented in [API](API.md). Provider bodies,
 invalid model content, and validation details are not copied into those responses.

@@ -102,14 +102,14 @@ def test_contextual_restoration_and_unknown_markers(api):
 @pytest.mark.parametrize("text", ["", " \n\t", "Plain text </think> and <UNKNOWN_2>. 🦉"])
 def test_no_entities_preserves_content(api, text):
     anonymized = {"text": text, "metadata": {"mapping": {}}}
-    with api([json.dumps(anonymized), json.dumps({"text": text})]) as (client, calls):
+    with api([json.dumps(anonymized)]) as (client, calls):
         response = client.post("/v1/anonymize", json={"text": text})
         assert response.status_code == 200
         assert response.json() == anonymized
         restored = client.post("/v1/deanonymize", json=anonymized)
         assert restored.status_code == 200
         assert restored.json() == {"text": text}
-        assert len(calls) == 2
+        assert len(calls) == 1
 
 
 @pytest.mark.parametrize(

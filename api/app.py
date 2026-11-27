@@ -9,7 +9,7 @@ from diagnostics import configure_logging, error_details, install_request_loggin
 from models import config
 from models.llms.litellm_model import InvalidLLMResponse, LiteLLM
 from schemas.documents import AnonymizedDocument, TextDocument
-from services.privacy_guard import PrivacyGuard
+from services.privacy_guard import PrivacyGuard, RestorationError
 
 
 def error_response(status: int, code: str, message: str):
@@ -46,9 +46,11 @@ def create_app(llm: LiteLLM | None = None) -> FastAPI:
     @app.exception_handler(InvalidLLMResponse)
     async def invalid_result(request, exception):
         log_event("privacy_guard", "invalid_llm_response", **error_details(exception))
-        return error_response(
-            502, "INVALID_LLM_RESPONSE", "The LLM returned an incomplete or invalid result."
-        )
+        if isinstance(exception, RestorationError):
+            message = str(exception)
+        else:
+            message = "The LLM returned an incomplete or invalid result."
+        return error_response(502, "INVALID_LLM_RESPONSE", message)
 
     @app.exception_handler(APIError)
     async def upstream_error(request, exception):
