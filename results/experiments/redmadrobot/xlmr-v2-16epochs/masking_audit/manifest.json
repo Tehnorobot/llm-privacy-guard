@@ -1,0 +1,10 @@
+{
+  "mode": "offline_span_replay_not_http",
+  "run": "runs/redmadrobot/xlmr-v2-16epochs",
+  "data_sha256": "f6d59d0fbb8501b85b9bf345a066e931dbf5e651c76b0f71d772c2f39c6ef8c4",
+  "prediction_sha256": "e78e1c13092a83b1d449a27bf1f6554d5af77aadd25671d5beaa139568abb719",
+  "evaluator_metrics_sha256": "07a7c5d56d1133d19121db14d7a909aa2717b05b86c8549c5dc20c7ad66f31e4",
+  "alignment_sha256": "601a3de003c9880fbb69bab839447c2fe34723c3da480478b6fc4f3276b40a9f",
+  "note": "http_status=200 is a locally constructed successful response, not an HTTP measurement.",
+  "verified_against_saved_metrics": true
+}

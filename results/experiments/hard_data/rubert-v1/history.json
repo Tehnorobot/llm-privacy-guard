@@ -1,0 +1,554 @@
+[
+  {
+    "epoch": 1,
+    "step": 2127,
+    "training_loss": 0.11464030535403463,
+    "validation": {
+      "documents": 395,
+      "strict_span_micro": {
+        "tp": 6308,
+        "fp": 909,
+        "fn": 183,
+        "precision": 0.8740473881114036,
+        "recall": 0.9718071175473733,
+        "f1": 0.9203384884738839
+      },
+      "strict_span_macro_f1": 0.6620234373381942,
+      "by_type": {
+        "ADDRESS": {
+          "tp": 773,
+          "fp": 124,
+          "fn": 62,
+          "precision": 0.8617614269788183,
+          "recall": 0.925748502994012,
+          "f1": 0.8926096997690531,
+          "support": 835
+        },
+        "BANK_ACCOUNT": {
+          "tp": 74,
+          "fp": 2,
+          "fn": 4,
+          "precision": 0.9736842105263158,
+          "recall": 0.9487179487179487,
+          "f1": 0.961038961038961,
+          "support": 78
+        },
+        "BANK_ROUTING_NUMBER": {
+          "tp": 86,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.9772727272727273,
+          "recall": 1.0,
+          "f1": 0.9885057471264368,
+          "support": 86
+        },
+        "DATE_OF_BIRTH": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 4
+        },
+        "EMAIL": {
+          "tp": 216,
+          "fp": 12,
+          "fn": 0,
+          "precision": 0.9473684210526315,
+          "recall": 1.0,
+          "f1": 0.972972972972973,
+          "support": 216
+        },
+        "IP_ADDRESS": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "ORDER_ID": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ORG_REGISTRATION_ID": {
+          "tp": 197,
+          "fp": 8,
+          "fn": 0,
+          "precision": 0.9609756097560975,
+          "recall": 1.0,
+          "f1": 0.9800995024875622,
+          "support": 197
+        },
+        "PERSON": {
+          "tp": 4412,
+          "fp": 232,
+          "fn": 99,
+          "precision": 0.9500430663221361,
+          "recall": 0.9780536466415429,
+          "f1": 0.9638448935008193,
+          "support": 4511
+        },
+        "PERSONAL_ID": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "PHONE": {
+          "tp": 229,
+          "fp": 9,
+          "fn": 3,
+          "precision": 0.9621848739495799,
+          "recall": 0.9870689655172413,
+          "f1": 0.9744680851063829,
+          "support": 232
+        },
+        "TAX_IDENTIFIER": {
+          "tp": 321,
+          "fp": 520,
+          "fn": 8,
+          "precision": 0.3816884661117717,
+          "recall": 0.9756838905775076,
+          "f1": 0.5487179487179488,
+          "support": 329
+        }
+      },
+      "char_mask": {
+        "tp": 123074,
+        "fp": 7533,
+        "fn": 605,
+        "precision": 0.9423231526640992,
+        "recall": 0.9951083045626178,
+        "f1": 0.9679966651722863
+      },
+      "complete_mentions": 0.9884455399784317,
+      "exact_documents": 0.6734177215189874,
+      "ignored_predictions": 81
+    }
+  },
+  {
+    "epoch": 2,
+    "step": 4254,
+    "training_loss": 0.008481346182464712,
+    "validation": {
+      "documents": 395,
+      "strict_span_micro": {
+        "tp": 6320,
+        "fp": 546,
+        "fn": 171,
+        "precision": 0.9204777162831342,
+        "recall": 0.9736558311508242,
+        "f1": 0.9463202815003369
+      },
+      "strict_span_macro_f1": 0.6875421089019986,
+      "by_type": {
+        "ADDRESS": {
+          "tp": 767,
+          "fp": 135,
+          "fn": 68,
+          "precision": 0.8503325942350333,
+          "recall": 0.918562874251497,
+          "f1": 0.8831318364997122,
+          "support": 835
+        },
+        "BANK_ACCOUNT": {
+          "tp": 76,
+          "fp": 1,
+          "fn": 2,
+          "precision": 0.987012987012987,
+          "recall": 0.9743589743589743,
+          "f1": 0.9806451612903225,
+          "support": 78
+        },
+        "BANK_ROUTING_NUMBER": {
+          "tp": 86,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 86
+        },
+        "DATE_OF_BIRTH": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 4
+        },
+        "EMAIL": {
+          "tp": 216,
+          "fp": 14,
+          "fn": 0,
+          "precision": 0.9391304347826087,
+          "recall": 1.0,
+          "f1": 0.968609865470852,
+          "support": 216
+        },
+        "IP_ADDRESS": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "ORDER_ID": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ORG_REGISTRATION_ID": {
+          "tp": 197,
+          "fp": 4,
+          "fn": 0,
+          "precision": 0.9800995024875622,
+          "recall": 1.0,
+          "f1": 0.9899497487437185,
+          "support": 197
+        },
+        "PERSON": {
+          "tp": 4426,
+          "fp": 229,
+          "fn": 85,
+          "precision": 0.9508055853920515,
+          "recall": 0.9811571713589005,
+          "f1": 0.9657429631245908,
+          "support": 4511
+        },
+        "PERSONAL_ID": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "PHONE": {
+          "tp": 229,
+          "fp": 10,
+          "fn": 3,
+          "precision": 0.9581589958158996,
+          "recall": 0.9870689655172413,
+          "f1": 0.9723991507430998,
+          "support": 232
+        },
+        "TAX_IDENTIFIER": {
+          "tp": 323,
+          "fp": 153,
+          "fn": 6,
+          "precision": 0.6785714285714286,
+          "recall": 0.9817629179331308,
+          "f1": 0.8024844720496894,
+          "support": 329
+        }
+      },
+      "char_mask": {
+        "tp": 123171,
+        "fp": 5349,
+        "fn": 508,
+        "precision": 0.9583800186741364,
+        "recall": 0.9958925929219997,
+        "f1": 0.9767762758773826
+      },
+      "complete_mentions": 0.9906023725157911,
+      "exact_documents": 0.6708860759493671,
+      "ignored_predictions": 63
+    }
+  },
+  {
+    "epoch": 3,
+    "step": 6381,
+    "training_loss": 0.0061710543707520224,
+    "validation": {
+      "documents": 395,
+      "strict_span_micro": {
+        "tp": 6338,
+        "fp": 518,
+        "fn": 153,
+        "precision": 0.9244457409568262,
+        "recall": 0.9764289015560006,
+        "f1": 0.949726530306436
+      },
+      "strict_span_macro_f1": 0.6887276844354335,
+      "by_type": {
+        "ADDRESS": {
+          "tp": 775,
+          "fp": 113,
+          "fn": 60,
+          "precision": 0.8727477477477478,
+          "recall": 0.9281437125748503,
+          "f1": 0.8995937318630296,
+          "support": 835
+        },
+        "BANK_ACCOUNT": {
+          "tp": 77,
+          "fp": 4,
+          "fn": 1,
+          "precision": 0.9506172839506173,
+          "recall": 0.9871794871794872,
+          "f1": 0.9685534591194969,
+          "support": 78
+        },
+        "BANK_ROUTING_NUMBER": {
+          "tp": 86,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 86
+        },
+        "DATE_OF_BIRTH": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 4
+        },
+        "EMAIL": {
+          "tp": 216,
+          "fp": 12,
+          "fn": 0,
+          "precision": 0.9473684210526315,
+          "recall": 1.0,
+          "f1": 0.972972972972973,
+          "support": 216
+        },
+        "IP_ADDRESS": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "ORDER_ID": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ORG_REGISTRATION_ID": {
+          "tp": 197,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9949494949494949,
+          "recall": 1.0,
+          "f1": 0.9974683544303797,
+          "support": 197
+        },
+        "PERSON": {
+          "tp": 4437,
+          "fp": 218,
+          "fn": 74,
+          "precision": 0.9531686358754028,
+          "recall": 0.9835956550653957,
+          "f1": 0.9681431376827405,
+          "support": 4511
+        },
+        "PERSONAL_ID": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 2,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "PHONE": {
+          "tp": 229,
+          "fp": 7,
+          "fn": 3,
+          "precision": 0.9703389830508474,
+          "recall": 0.9870689655172413,
+          "f1": 0.9786324786324786,
+          "support": 232
+        },
+        "TAX_IDENTIFIER": {
+          "tp": 321,
+          "fp": 162,
+          "fn": 8,
+          "precision": 0.6645962732919255,
+          "recall": 0.9756838905775076,
+          "f1": 0.7906403940886699,
+          "support": 329
+        }
+      },
+      "char_mask": {
+        "tp": 123249,
+        "fp": 5525,
+        "fn": 430,
+        "precision": 0.9570953763958563,
+        "recall": 0.9965232577883069,
+        "f1": 0.9764114508443156
+      },
+      "complete_mentions": 0.992451086119242,
+      "exact_documents": 0.6860759493670886,
+      "ignored_predictions": 89
+    }
+  },
+  {
+    "epoch": 4,
+    "step": 8508,
+    "training_loss": 0.004654765448817147,
+    "validation": {
+      "documents": 395,
+      "strict_span_micro": {
+        "tp": 6339,
+        "fp": 467,
+        "fn": 152,
+        "precision": 0.9313840728768733,
+        "recall": 0.9765829610229548,
+        "f1": 0.9534481461983906
+      },
+      "strict_span_macro_f1": 0.6945310776274081,
+      "by_type": {
+        "ADDRESS": {
+          "tp": 778,
+          "fp": 103,
+          "fn": 57,
+          "precision": 0.8830874006810443,
+          "recall": 0.9317365269461078,
+          "f1": 0.9067599067599068,
+          "support": 835
+        },
+        "BANK_ACCOUNT": {
+          "tp": 78,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 78
+        },
+        "BANK_ROUTING_NUMBER": {
+          "tp": 86,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 86
+        },
+        "DATE_OF_BIRTH": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 4
+        },
+        "EMAIL": {
+          "tp": 216,
+          "fp": 12,
+          "fn": 0,
+          "precision": 0.9473684210526315,
+          "recall": 1.0,
+          "f1": 0.972972972972973,
+          "support": 216
+        },
+        "IP_ADDRESS": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "ORDER_ID": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ORG_REGISTRATION_ID": {
+          "tp": 197,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 197
+        },
+        "PERSON": {
+          "tp": 4442,
+          "fp": 211,
+          "fn": 69,
+          "precision": 0.9546529120997206,
+          "recall": 0.9847040567501663,
+          "f1": 0.9694456569183763,
+          "support": 4511
+        },
+        "PERSONAL_ID": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 2,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "PHONE": {
+          "tp": 229,
+          "fp": 3,
+          "fn": 3,
+          "precision": 0.9870689655172413,
+          "recall": 0.9870689655172413,
+          "f1": 0.9870689655172413,
+          "support": 232
+        },
+        "TAX_IDENTIFIER": {
+          "tp": 313,
+          "fp": 137,
+          "fn": 16,
+          "precision": 0.6955555555555556,
+          "recall": 0.9513677811550152,
+          "f1": 0.803594351732991,
+          "support": 329
+        }
+      },
+      "char_mask": {
+        "tp": 123166,
+        "fp": 4877,
+        "fn": 513,
+        "precision": 0.9619112329451824,
+        "recall": 0.99585216568698,
+        "f1": 0.9785874893731974
+      },
+      "complete_mentions": 0.9910645509166538,
+      "exact_documents": 0.7139240506329114,
+      "ignored_predictions": 42
+    }
+  }
+]

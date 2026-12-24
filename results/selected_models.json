@@ -1,0 +1,206 @@
+[
+  {
+    "dataset": "hard_data",
+    "model": "DeepPavlov/rubert-base-cased",
+    "revision": "4036cab694767a299f2b9e6492909664d9414229",
+    "run": "rubert-v1",
+    "epoch": 4,
+    "selection": "maximum strict entity micro-F1 on validation, across saved runs",
+    "val_strict_f1": 0.9534481461983906,
+    "val_char_f1": 0.9785874893731974,
+    "checkpoint": "runs/hard_data/rubert-v1/checkpoints/epoch-04",
+    "files": {
+      "config.json": {
+        "sha256": "0d4a4949e4f51373759686a57c8c71312ba91f38e4a5726b571133e42b134727",
+        "bytes": 2186
+      },
+      "model.safetensors": {
+        "sha256": "14a885ab386c268c25649ec1cf7775bad06a567249760d7be73452a1033db089",
+        "bytes": 709151652
+      },
+      "tokenizer.json": {
+        "sha256": "aa68ce2535cea6f63667df615622150c10a72aae14e5ec44285edc4d1c88708a",
+        "bytes": 3573554
+      },
+      "tokenizer_config.json": {
+        "sha256": "f2798e35c25f42f2183aa52a2f9ad1cb28509c09744b862298ba7633fce54d91",
+        "bytes": 379
+      }
+    },
+    "data_hashes": {
+      "train": "1940f9c1780812fac56e0f2293788396b370af52fd67451ad0a93352c41ed53d",
+      "val": "aa972740ed313d26b13ac165d7878ad7de676cfe96bd4f97dc5df3c625a843f6",
+      "test": "756449172b702fb315bd61e123026d3b13add0914567b0c01b3e0dacec489afe"
+    }
+  },
+  {
+    "dataset": "hard_data",
+    "model": "FacebookAI/xlm-roberta-base",
+    "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+    "run": "xlmr-v1-4epochs",
+    "epoch": 3,
+    "selection": "maximum strict entity micro-F1 on validation, across saved runs",
+    "val_strict_f1": 0.9205824951208528,
+    "val_char_f1": 0.9774449792991422,
+    "checkpoint": "runs/hard_data/xlmr-v1-4epochs/checkpoints/epoch-03",
+    "files": {
+      "config.json": {
+        "sha256": "f90e4f43ed2b832353479ac60d3fe51816c289fed314c88c8007d08c9d6af3e3",
+        "bytes": 2043
+      },
+      "model.safetensors": {
+        "sha256": "5e0782db973389380231e42a11a3f8bbd97368d85eacb24ef5cedc0175e31296",
+        "bytes": 1109913172
+      },
+      "tokenizer.json": {
+        "sha256": "acbd420e2269cdc1ef45332d3d5c418be4aef6b8cb5a0b7ccae0893485307153",
+        "bytes": 17098086
+      },
+      "tokenizer_config.json": {
+        "sha256": "04880b6cff2abdd24718e6425cf4c367e9b4ed341f7f9c5b40587cccd5893e69",
+        "bytes": 342
+      }
+    },
+    "data_hashes": {
+      "train": "1940f9c1780812fac56e0f2293788396b370af52fd67451ad0a93352c41ed53d",
+      "val": "aa972740ed313d26b13ac165d7878ad7de676cfe96bd4f97dc5df3c625a843f6",
+      "test": "756449172b702fb315bd61e123026d3b13add0914567b0c01b3e0dacec489afe"
+    }
+  },
+  {
+    "dataset": "redmadrobot",
+    "model": "DeepPavlov/rubert-base-cased",
+    "revision": "4036cab694767a299f2b9e6492909664d9414229",
+    "run": "rubert-v2-16epochs",
+    "epoch": 13,
+    "selection": "maximum strict entity micro-F1 on validation, across saved runs",
+    "val_strict_f1": 0.9064976228209192,
+    "val_char_f1": 0.9668113352055144,
+    "checkpoint": "runs/redmadrobot/rubert-v2-16epochs/checkpoints/epoch-13",
+    "files": {
+      "config.json": {
+        "sha256": "0d89e25cb8853e6814c59e84753a81745ee313de287713eb0e660be462e0a5a8",
+        "bytes": 2698
+      },
+      "model.safetensors": {
+        "sha256": "f4bc78c90e7570af9e7c4c86bf20a09900f15baf968a969d677c28de96edfa72",
+        "bytes": 709182412
+      },
+      "tokenizer.json": {
+        "sha256": "aa68ce2535cea6f63667df615622150c10a72aae14e5ec44285edc4d1c88708a",
+        "bytes": 3573554
+      },
+      "tokenizer_config.json": {
+        "sha256": "f2798e35c25f42f2183aa52a2f9ad1cb28509c09744b862298ba7633fce54d91",
+        "bytes": 379
+      }
+    },
+    "data_hashes": {
+      "train": "24d829c9b854b6980422a565d6814d55ae6956e2b182a808a81c57a5d71c34e6",
+      "val": "2bf9be5b192640ed53efa7b8addc311a31be9b7cfe90510b08a40225d83f4781",
+      "test": "f6d59d0fbb8501b85b9bf345a066e931dbf5e651c76b0f71d772c2f39c6ef8c4"
+    }
+  },
+  {
+    "dataset": "redmadrobot",
+    "model": "FacebookAI/xlm-roberta-base",
+    "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+    "run": "xlmr-v2-16epochs",
+    "epoch": 9,
+    "selection": "maximum strict entity micro-F1 on validation, across saved runs",
+    "val_strict_f1": 0.886435331230284,
+    "val_char_f1": 0.9786048866945183,
+    "checkpoint": "runs/redmadrobot/xlmr-v2-16epochs/checkpoints/epoch-09",
+    "files": {
+      "config.json": {
+        "sha256": "fb980a1eb813c3ae68376080c7eb05d49893a589cd7fe119d002a2885e55cb60",
+        "bytes": 2555
+      },
+      "model.safetensors": {
+        "sha256": "58ff4ff811f1775324665861b20f394c41b35349473593371dad60637a56bcab",
+        "bytes": 1109943940
+      },
+      "tokenizer.json": {
+        "sha256": "acbd420e2269cdc1ef45332d3d5c418be4aef6b8cb5a0b7ccae0893485307153",
+        "bytes": 17098086
+      },
+      "tokenizer_config.json": {
+        "sha256": "04880b6cff2abdd24718e6425cf4c367e9b4ed341f7f9c5b40587cccd5893e69",
+        "bytes": 342
+      }
+    },
+    "data_hashes": {
+      "train": "24d829c9b854b6980422a565d6814d55ae6956e2b182a808a81c57a5d71c34e6",
+      "val": "2bf9be5b192640ed53efa7b8addc311a31be9b7cfe90510b08a40225d83f4781",
+      "test": "f6d59d0fbb8501b85b9bf345a066e931dbf5e651c76b0f71d772c2f39c6ef8c4"
+    }
+  },
+  {
+    "dataset": "russian_pii_66k",
+    "model": "DeepPavlov/rubert-base-cased",
+    "revision": "4036cab694767a299f2b9e6492909664d9414229",
+    "run": "rubert-v1",
+    "epoch": 2,
+    "selection": "maximum strict entity micro-F1 on validation, across saved runs",
+    "val_strict_f1": 0.9939721571066354,
+    "val_char_f1": 0.9996657966444343,
+    "checkpoint": "runs/russian_pii_66k/rubert-v1/checkpoints/epoch-02",
+    "files": {
+      "config.json": {
+        "sha256": "727e7f5dd00a69bb62b991d3a7d703c9a9c66272f27531985de9f1bc77b16245",
+        "bytes": 2586
+      },
+      "model.safetensors": {
+        "sha256": "1f020fe243947622cacf5e5c983cb0bcfa8dfe5c3c79b2626ef66ab0d262ce47",
+        "bytes": 709182412
+      },
+      "tokenizer.json": {
+        "sha256": "aa68ce2535cea6f63667df615622150c10a72aae14e5ec44285edc4d1c88708a",
+        "bytes": 3573554
+      },
+      "tokenizer_config.json": {
+        "sha256": "f2798e35c25f42f2183aa52a2f9ad1cb28509c09744b862298ba7633fce54d91",
+        "bytes": 379
+      }
+    },
+    "data_hashes": {
+      "train": "ddb442959d058c994ba00a88445eae58721a82e7e2593c033f78a63850924b15",
+      "val": "16dd554d087f776405e3a7a11c0f0430c36f2bd96c32dcf34e10cc9e8e95c414",
+      "test": "13d7ccb67e8ac5915e8428d2753e59e50383290bfb4f90de26a5b590a7d22efd"
+    }
+  },
+  {
+    "dataset": "russian_pii_66k",
+    "model": "FacebookAI/xlm-roberta-base",
+    "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+    "run": "xlmr-v1-3epochs",
+    "epoch": 2,
+    "selection": "maximum strict entity micro-F1 on validation, across saved runs",
+    "val_strict_f1": 0.9569648111379566,
+    "val_char_f1": 0.9980819893270997,
+    "checkpoint": "runs/russian_pii_66k/xlmr-v1-3epochs/checkpoints/epoch-02",
+    "files": {
+      "config.json": {
+        "sha256": "a05c08683e15b3dcfa9f1877669b2d505760170e83ab7179b2bcba9a0d9f39c9",
+        "bytes": 2443
+      },
+      "model.safetensors": {
+        "sha256": "35b622c07e5dbc0369c810151695f24dd37eb30f858253644a3bc196537a1827",
+        "bytes": 1109943940
+      },
+      "tokenizer.json": {
+        "sha256": "acbd420e2269cdc1ef45332d3d5c418be4aef6b8cb5a0b7ccae0893485307153",
+        "bytes": 17098086
+      },
+      "tokenizer_config.json": {
+        "sha256": "04880b6cff2abdd24718e6425cf4c367e9b4ed341f7f9c5b40587cccd5893e69",
+        "bytes": 342
+      }
+    },
+    "data_hashes": {
+      "train": "ddb442959d058c994ba00a88445eae58721a82e7e2593c033f78a63850924b15",
+      "val": "16dd554d087f776405e3a7a11c0f0430c36f2bd96c32dcf34e10cc9e8e95c414",
+      "test": "13d7ccb67e8ac5915e8428d2753e59e50383290bfb4f90de26a5b590a7d22efd"
+    }
+  }
+]

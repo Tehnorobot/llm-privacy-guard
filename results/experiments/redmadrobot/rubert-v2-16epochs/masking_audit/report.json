@@ -1,0 +1,372 @@
+{
+  "anonymization": {
+    "attempted": 500,
+    "tp_char": 8124,
+    "fp_char": 188,
+    "fn_char": 179,
+    "complete_mentions": 660,
+    "total_mentions": 677,
+    "processing_errors": 0,
+    "precision_char": 0.9773820981713186,
+    "recall_char": 0.9784415271588582,
+    "f1_char": 0.9779115257297623,
+    "complete_mention_recall": 0.9748892171344166,
+    "processing_error_rate": 0.0,
+    "errors_by_reason": {}
+  },
+  "summary": {
+    "total_documents": 500,
+    "error_documents": 31,
+    "fp_documents": 19,
+    "fn_documents": 15,
+    "both_documents": 3,
+    "fp_chars": 188,
+    "fn_chars": 179,
+    "processing_errors": 0,
+    "failure_fn_chars": 0
+  },
+  "by_type": {
+    "ADDRESS": {
+      "gold_mentions": 30,
+      "gold_chars": 754,
+      "fn_chars": 19,
+      "full_miss": 0,
+      "partial_miss": 3,
+      "complete_mentions": 27,
+      "predicted_mentions": 54,
+      "predicted_chars": 753,
+      "fp_chars": 30,
+      "fp_boundary": 4,
+      "fp_outside": 2,
+      "strict_entity": {
+        "tp": 24,
+        "fp": 7,
+        "fn": 6,
+        "precision": 0.7741935483870968,
+        "recall": 0.8,
+        "f1": 0.7868852459016393,
+        "support": 30
+      }
+    },
+    "BANK_ACCOUNT": {
+      "predicted_mentions": 1,
+      "predicted_chars": 5,
+      "fp_chars": 5,
+      "fp_boundary": 0,
+      "fp_outside": 1,
+      "strict_entity": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      }
+    },
+    "BANK_ROUTING_NUMBER": {
+      "strict_entity": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      }
+    },
+    "CREDIT_CARD": {
+      "gold_mentions": 39,
+      "gold_chars": 627,
+      "fn_chars": 20,
+      "full_miss": 1,
+      "partial_miss": 0,
+      "complete_mentions": 38,
+      "predicted_mentions": 39,
+      "predicted_chars": 610,
+      "fp_chars": 0,
+      "fp_boundary": 0,
+      "fp_outside": 0,
+      "strict_entity": {
+        "tp": 38,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.9743589743589743,
+        "recall": 0.9743589743589743,
+        "f1": 0.9743589743589743,
+        "support": 39
+      }
+    },
+    "DATE_OF_BIRTH": {
+      "gold_mentions": 2,
+      "gold_chars": 20,
+      "fn_chars": 10,
+      "full_miss": 1,
+      "partial_miss": 0,
+      "complete_mentions": 1,
+      "predicted_mentions": 1,
+      "predicted_chars": 10,
+      "fp_chars": 0,
+      "fp_boundary": 0,
+      "fp_outside": 0,
+      "strict_entity": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
+        "support": 2
+      }
+    },
+    "EMAIL": {
+      "gold_mentions": 19,
+      "gold_chars": 404,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 19,
+      "predicted_mentions": 23,
+      "predicted_chars": 442,
+      "fp_chars": 22,
+      "fp_boundary": 2,
+      "fp_outside": 0,
+      "strict_entity": {
+        "tp": 19,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.9047619047619048,
+        "recall": 1.0,
+        "f1": 0.95,
+        "support": 19
+      }
+    },
+    "IP_ADDRESS": {
+      "gold_mentions": 25,
+      "gold_chars": 553,
+      "fn_chars": 7,
+      "full_miss": 0,
+      "partial_miss": 1,
+      "complete_mentions": 24,
+      "predicted_mentions": 25,
+      "predicted_chars": 546,
+      "fp_chars": 0,
+      "fp_boundary": 0,
+      "fp_outside": 0,
+      "strict_entity": {
+        "tp": 24,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.96,
+        "recall": 0.96,
+        "f1": 0.96,
+        "support": 25
+      }
+    },
+    "ORDER_ID": {
+      "gold_mentions": 7,
+      "gold_chars": 58,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 7,
+      "predicted_mentions": 9,
+      "predicted_chars": 74,
+      "fp_chars": 11,
+      "fp_boundary": 0,
+      "fp_outside": 1,
+      "strict_entity": {
+        "tp": 7,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.7777777777777778,
+        "recall": 1.0,
+        "f1": 0.875,
+        "support": 7
+      }
+    },
+    "ORG_REGISTRATION_ID": {
+      "predicted_mentions": 6,
+      "predicted_chars": 51,
+      "fp_chars": 20,
+      "fp_boundary": 0,
+      "fp_outside": 3,
+      "gold_mentions": 3,
+      "gold_chars": 31,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 3,
+      "strict_entity": {
+        "tp": 3,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "support": 3
+      }
+    },
+    "PERSON": {
+      "gold_mentions": 142,
+      "gold_chars": 2021,
+      "fn_chars": 70,
+      "full_miss": 5,
+      "partial_miss": 1,
+      "complete_mentions": 136,
+      "predicted_mentions": 150,
+      "predicted_chars": 1985,
+      "fp_chars": 22,
+      "fp_boundary": 5,
+      "fp_outside": 4,
+      "strict_entity": {
+        "tp": 126,
+        "fp": 13,
+        "fn": 16,
+        "precision": 0.9064748201438849,
+        "recall": 0.8873239436619719,
+        "f1": 0.896797153024911,
+        "support": 142
+      }
+    },
+    "PERSONAL_ID": {
+      "gold_mentions": 333,
+      "gold_chars": 2941,
+      "fn_chars": 3,
+      "full_miss": 1,
+      "partial_miss": 0,
+      "complete_mentions": 332,
+      "predicted_mentions": 348,
+      "predicted_chars": 2943,
+      "fp_chars": 18,
+      "fp_boundary": 0,
+      "fp_outside": 3,
+      "strict_entity": {
+        "tp": 326,
+        "fp": 14,
+        "fn": 7,
+        "precision": 0.9588235294117647,
+        "recall": 0.978978978978979,
+        "f1": 0.9687964338781575,
+        "support": 333
+      }
+    },
+    "PHONE": {
+      "gold_mentions": 27,
+      "gold_chars": 353,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 27,
+      "predicted_mentions": 31,
+      "predicted_chars": 371,
+      "fp_chars": 16,
+      "fp_boundary": 0,
+      "fp_outside": 1,
+      "strict_entity": {
+        "tp": 27,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.9310344827586207,
+        "recall": 1.0,
+        "f1": 0.9642857142857143,
+        "support": 27
+      }
+    },
+    "SHIPMENT_ID": {
+      "gold_mentions": 3,
+      "gold_chars": 43,
+      "fn_chars": 30,
+      "full_miss": 2,
+      "partial_miss": 0,
+      "complete_mentions": 1,
+      "predicted_mentions": 5,
+      "predicted_chars": 43,
+      "fp_chars": 30,
+      "fp_boundary": 0,
+      "fp_outside": 4,
+      "strict_entity": {
+        "tp": 1,
+        "fp": 4,
+        "fn": 2,
+        "precision": 0.2,
+        "recall": 0.3333333333333333,
+        "f1": 0.25,
+        "support": 3
+      }
+    },
+    "TAX_IDENTIFIER": {
+      "gold_mentions": 41,
+      "gold_chars": 452,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 41,
+      "predicted_mentions": 45,
+      "predicted_chars": 479,
+      "fp_chars": 14,
+      "fp_boundary": 0,
+      "fp_outside": 2,
+      "strict_entity": {
+        "tp": 41,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.9318181818181818,
+        "recall": 1.0,
+        "f1": 0.9647058823529412,
+        "support": 41
+      }
+    },
+    "TOKEN": {
+      "gold_mentions": 3,
+      "gold_chars": 13,
+      "fn_chars": 3,
+      "full_miss": 1,
+      "partial_miss": 0,
+      "complete_mentions": 2,
+      "strict_entity": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3
+      }
+    },
+    "USERNAME": {
+      "gold_mentions": 2,
+      "gold_chars": 16,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 2,
+      "strict_entity": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2
+      }
+    },
+    "VEHICLE_IDENTIFIER": {
+      "gold_mentions": 1,
+      "gold_chars": 17,
+      "fn_chars": 17,
+      "full_miss": 1,
+      "partial_miss": 0,
+      "complete_mentions": 0,
+      "strict_entity": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1
+      }
+    }
+  }
+}

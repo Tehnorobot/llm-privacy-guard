@@ -1,0 +1,6 @@
+{
+  "status": "completed",
+  "best_epoch": 6,
+  "best_validation_f1": 0.8979591836734694,
+  "smoke_only": false
+}

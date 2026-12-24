@@ -1,0 +1,178 @@
+{
+  "documents": 500,
+  "strict_span_micro": {
+    "tp": 1541,
+    "fp": 61,
+    "fn": 61,
+    "precision": 0.9619225967540574,
+    "recall": 0.9619225967540574,
+    "f1": 0.9619225967540574
+  },
+  "strict_span_macro_f1": 0.9509257240831528,
+  "by_type": {
+    "ACCOUNTNUM": {
+      "tp": 94,
+      "fp": 6,
+      "fn": 6,
+      "precision": 0.94,
+      "recall": 0.94,
+      "f1": 0.94,
+      "support": 100
+    },
+    "BUILDINGNUM": {
+      "tp": 64,
+      "fp": 7,
+      "fn": 7,
+      "precision": 0.9014084507042254,
+      "recall": 0.9014084507042254,
+      "f1": 0.9014084507042254,
+      "support": 71
+    },
+    "CITY": {
+      "tp": 111,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.9910714285714286,
+      "recall": 0.9910714285714286,
+      "f1": 0.9910714285714286,
+      "support": 112
+    },
+    "CREDITCARDNUMBER": {
+      "tp": 52,
+      "fp": 3,
+      "fn": 3,
+      "precision": 0.9454545454545454,
+      "recall": 0.9454545454545454,
+      "f1": 0.9454545454545454,
+      "support": 55
+    },
+    "DATEOFBIRTH": {
+      "tp": 69,
+      "fp": 5,
+      "fn": 5,
+      "precision": 0.9324324324324325,
+      "recall": 0.9324324324324325,
+      "f1": 0.9324324324324325,
+      "support": 74
+    },
+    "DRIVERLICENSENUM": {
+      "tp": 40,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.975609756097561,
+      "recall": 0.975609756097561,
+      "f1": 0.975609756097561,
+      "support": 41
+    },
+    "EMAIL": {
+      "tp": 133,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 133
+    },
+    "GIVENNAME": {
+      "tp": 202,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 202
+    },
+    "IDCARDNUM": {
+      "tp": 58,
+      "fp": 7,
+      "fn": 7,
+      "precision": 0.8923076923076924,
+      "recall": 0.8923076923076924,
+      "f1": 0.8923076923076924,
+      "support": 65
+    },
+    "PASSWORD": {
+      "tp": 61,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 61
+    },
+    "SOCIALNUM": {
+      "tp": 55,
+      "fp": 7,
+      "fn": 7,
+      "precision": 0.8870967741935484,
+      "recall": 0.8870967741935484,
+      "f1": 0.8870967741935484,
+      "support": 62
+    },
+    "STREET": {
+      "tp": 80,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 80
+    },
+    "SURNAME": {
+      "tp": 168,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 168
+    },
+    "TAXNUM": {
+      "tp": 82,
+      "fp": 5,
+      "fn": 5,
+      "precision": 0.9425287356321839,
+      "recall": 0.9425287356321839,
+      "f1": 0.9425287356321839,
+      "support": 87
+    },
+    "TELEPHONENUM": {
+      "tp": 128,
+      "fp": 10,
+      "fn": 10,
+      "precision": 0.927536231884058,
+      "recall": 0.927536231884058,
+      "f1": 0.927536231884058,
+      "support": 138
+    },
+    "USERNAME": {
+      "tp": 102,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.9902912621359223,
+      "recall": 0.9902912621359223,
+      "f1": 0.9902912621359223,
+      "support": 103
+    },
+    "ZIPCODE": {
+      "tp": 42,
+      "fp": 8,
+      "fn": 8,
+      "precision": 0.84,
+      "recall": 0.84,
+      "f1": 0.84,
+      "support": 50
+    }
+  },
+  "char_mask": {
+    "tp": 18597,
+    "fp": 61,
+    "fn": 0,
+    "precision": 0.9967306249330046,
+    "recall": 1.0,
+    "f1": 0.9983626358878003
+  },
+  "complete_mentions": 1.0,
+  "exact_documents": 0.882,
+  "ignored_predictions": 0
+}

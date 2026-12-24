@@ -1,0 +1,20 @@
+{
+  "device": "mps",
+  "machine": "arm64",
+  "system": "macOS-26.6.2-arm64-arm-64bit",
+  "torch": "2.15.0",
+  "transformers": "5.22.1",
+  "protocol": "warmed model; sequential documents; tokenization+forward+decoding+masking; no HTTP",
+  "window_batch_size": 8,
+  "warmup_documents": 3,
+  "documents": 500,
+  "model_load_seconds": 0.565668624942191,
+  "total_seconds": 5.439131457475014,
+  "mean_ms": 10.878262914950028,
+  "median_ms": 7.86158349364996,
+  "p95_ms": 22.24053711979598,
+  "documents_per_second": 91.92644154846609,
+  "matches_archived_prediction": 500,
+  "checkpoint": "checkpoints/epoch-13",
+  "data_sha256": "f6d59d0fbb8501b85b9bf345a066e931dbf5e651c76b0f71d772c2f39c6ef8c4"
+}

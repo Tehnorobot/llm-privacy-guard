@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+runs/
+datasets/
+*.zip
+*.safetensors
+*.bin
+.env
+.env.*
+**/test_predictions.jsonl
+**/anonymization.responses.jsonl
+**/errors.html
+**/errors.json
+*.log
+.DS_Store

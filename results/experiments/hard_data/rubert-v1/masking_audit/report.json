@@ -1,0 +1,261 @@
+{
+  "anonymization": {
+    "attempted": 500,
+    "tp_char": 96528,
+    "fp_char": 2569,
+    "fn_char": 707,
+    "complete_mentions": 4768,
+    "total_mentions": 4882,
+    "processing_errors": 0,
+    "precision_char": 0.9740759054259968,
+    "recall_char": 0.9927289556229753,
+    "f1_char": 0.9833139783631807,
+    "complete_mention_recall": 0.9766489143793528,
+    "processing_error_rate": 0.0,
+    "errors_by_reason": {}
+  },
+  "summary": {
+    "total_documents": 500,
+    "error_documents": 123,
+    "fp_documents": 106,
+    "fn_documents": 39,
+    "both_documents": 22,
+    "fp_chars": 2569,
+    "fn_chars": 707,
+    "processing_errors": 0,
+    "failure_fn_chars": 0
+  },
+  "by_type": {
+    "ADDRESS": {
+      "gold_mentions": 597,
+      "gold_chars": 20340,
+      "fn_chars": 356,
+      "full_miss": 11,
+      "partial_miss": 45,
+      "complete_mentions": 541,
+      "predicted_mentions": 648,
+      "predicted_chars": 21648,
+      "fp_chars": 1664,
+      "fp_boundary": 80,
+      "fp_outside": 39,
+      "strict_entity": {
+        "tp": 462,
+        "fp": 168,
+        "fn": 135,
+        "precision": 0.7333333333333333,
+        "recall": 0.7738693467336684,
+        "f1": 0.7530562347188264,
+        "support": 597
+      }
+    },
+    "BANK_ACCOUNT": {
+      "gold_mentions": 77,
+      "gold_chars": 1540,
+      "fn_chars": 46,
+      "full_miss": 2,
+      "partial_miss": 1,
+      "complete_mentions": 74,
+      "predicted_mentions": 84,
+      "predicted_chars": 1669,
+      "fp_chars": 175,
+      "fp_boundary": 0,
+      "fp_outside": 9,
+      "strict_entity": {
+        "tp": 74,
+        "fp": 10,
+        "fn": 3,
+        "precision": 0.8809523809523809,
+        "recall": 0.961038961038961,
+        "f1": 0.9192546583850931,
+        "support": 77
+      }
+    },
+    "BANK_ROUTING_NUMBER": {
+      "gold_mentions": 82,
+      "gold_chars": 738,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 82,
+      "predicted_mentions": 82,
+      "predicted_chars": 738,
+      "fp_chars": 0,
+      "fp_boundary": 0,
+      "fp_outside": 0,
+      "strict_entity": {
+        "tp": 82,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 82
+      }
+    },
+    "DATE_OF_BIRTH": {
+      "strict_entity": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      }
+    },
+    "EMAIL": {
+      "gold_mentions": 154,
+      "gold_chars": 2797,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 154,
+      "predicted_mentions": 160,
+      "predicted_chars": 2828,
+      "fp_chars": 31,
+      "fp_boundary": 3,
+      "fp_outside": 6,
+      "strict_entity": {
+        "tp": 151,
+        "fp": 9,
+        "fn": 3,
+        "precision": 0.94375,
+        "recall": 0.9805194805194806,
+        "f1": 0.9617834394904459,
+        "support": 154
+      }
+    },
+    "IP_ADDRESS": {
+      "strict_entity": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      }
+    },
+    "ORDER_ID": {
+      "strict_entity": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      }
+    },
+    "ORG_REGISTRATION_ID": {
+      "gold_mentions": 156,
+      "gold_chars": 1684,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 156,
+      "predicted_mentions": 157,
+      "predicted_chars": 1693,
+      "fp_chars": 9,
+      "fp_boundary": 0,
+      "fp_outside": 1,
+      "strict_entity": {
+        "tp": 156,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9936305732484076,
+        "recall": 1.0,
+        "f1": 0.9968051118210862,
+        "support": 156
+      }
+    },
+    "PERSON": {
+      "gold_mentions": 3382,
+      "gold_chars": 65062,
+      "fn_chars": 305,
+      "full_miss": 45,
+      "partial_miss": 10,
+      "complete_mentions": 3327,
+      "predicted_mentions": 3369,
+      "predicted_chars": 65350,
+      "fp_chars": 593,
+      "fp_boundary": 27,
+      "fp_outside": 33,
+      "strict_entity": {
+        "tp": 3271,
+        "fp": 98,
+        "fn": 111,
+        "precision": 0.97091124962897,
+        "recall": 0.9671791839148433,
+        "f1": 0.9690416234631907,
+        "support": 3382
+      }
+    },
+    "PERSONAL_ID": {
+      "gold_mentions": 2,
+      "gold_chars": 10,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 2,
+      "predicted_mentions": 1,
+      "predicted_chars": 11,
+      "fp_chars": 1,
+      "fp_boundary": 1,
+      "fp_outside": 0,
+      "strict_entity": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2
+      }
+    },
+    "PHONE": {
+      "gold_mentions": 181,
+      "gold_chars": 2396,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 181,
+      "predicted_mentions": 199,
+      "predicted_chars": 2488,
+      "fp_chars": 92,
+      "fp_boundary": 0,
+      "fp_outside": 18,
+      "strict_entity": {
+        "tp": 181,
+        "fp": 18,
+        "fn": 0,
+        "precision": 0.9095477386934674,
+        "recall": 1.0,
+        "f1": 0.9526315789473684,
+        "support": 181
+      }
+    },
+    "TAX_IDENTIFIER": {
+      "gold_mentions": 251,
+      "gold_chars": 2668,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 251,
+      "predicted_mentions": 279,
+      "predicted_chars": 2672,
+      "fp_chars": 4,
+      "fp_boundary": 0,
+      "fp_outside": 1,
+      "strict_entity": {
+        "tp": 251,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.996031746031746,
+        "recall": 1.0,
+        "f1": 0.9980119284294234,
+        "support": 251
+      }
+    }
+  }
+}

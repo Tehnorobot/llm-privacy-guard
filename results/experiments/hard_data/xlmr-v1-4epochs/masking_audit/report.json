@@ -1,0 +1,256 @@
+{
+  "anonymization": {
+    "attempted": 500,
+    "tp_char": 96796,
+    "fp_char": 3169,
+    "fn_char": 439,
+    "complete_mentions": 4790,
+    "total_mentions": 4882,
+    "processing_errors": 0,
+    "precision_char": 0.9682989046166158,
+    "recall_char": 0.9954851648069111,
+    "f1_char": 0.9817038539553753,
+    "complete_mention_recall": 0.9811552642359689,
+    "processing_error_rate": 0.0,
+    "errors_by_reason": {}
+  },
+  "summary": {
+    "total_documents": 500,
+    "error_documents": 146,
+    "fp_documents": 140,
+    "fn_documents": 24,
+    "both_documents": 18,
+    "fp_chars": 3169,
+    "fn_chars": 439,
+    "processing_errors": 0,
+    "failure_fn_chars": 0
+  },
+  "by_type": {
+    "ADDRESS": {
+      "gold_mentions": 597,
+      "gold_chars": 20340,
+      "fn_chars": 246,
+      "full_miss": 10,
+      "partial_miss": 39,
+      "complete_mentions": 548,
+      "predicted_mentions": 645,
+      "predicted_chars": 21928,
+      "fp_chars": 1834,
+      "fp_boundary": 135,
+      "fp_outside": 39,
+      "strict_entity": {
+        "tp": 409,
+        "fp": 225,
+        "fn": 188,
+        "precision": 0.6451104100946372,
+        "recall": 0.6850921273031826,
+        "f1": 0.6645004061738424,
+        "support": 597
+      }
+    },
+    "BANK_ACCOUNT": {
+      "gold_mentions": 77,
+      "gold_chars": 1540,
+      "fn_chars": 17,
+      "full_miss": 0,
+      "partial_miss": 1,
+      "complete_mentions": 76,
+      "predicted_mentions": 115,
+      "predicted_chars": 1975,
+      "fp_chars": 452,
+      "fp_boundary": 1,
+      "fp_outside": 27,
+      "strict_entity": {
+        "tp": 75,
+        "fp": 29,
+        "fn": 2,
+        "precision": 0.7211538461538461,
+        "recall": 0.974025974025974,
+        "f1": 0.8287292817679558,
+        "support": 77
+      }
+    },
+    "BANK_ROUTING_NUMBER": {
+      "gold_mentions": 82,
+      "gold_chars": 738,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 82,
+      "predicted_mentions": 85,
+      "predicted_chars": 760,
+      "fp_chars": 22,
+      "fp_boundary": 0,
+      "fp_outside": 3,
+      "strict_entity": {
+        "tp": 82,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.9647058823529412,
+        "recall": 1.0,
+        "f1": 0.9820359281437125,
+        "support": 82
+      }
+    },
+    "DATE_OF_BIRTH": {
+      "strict_entity": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      }
+    },
+    "EMAIL": {
+      "gold_mentions": 154,
+      "gold_chars": 2797,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 154,
+      "predicted_mentions": 155,
+      "predicted_chars": 2797,
+      "fp_chars": 0,
+      "fp_boundary": 0,
+      "fp_outside": 0,
+      "strict_entity": {
+        "tp": 154,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 154
+      }
+    },
+    "IP_ADDRESS": {
+      "strict_entity": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      }
+    },
+    "ORDER_ID": {
+      "strict_entity": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      }
+    },
+    "ORG_REGISTRATION_ID": {
+      "gold_mentions": 156,
+      "gold_chars": 1684,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 156,
+      "predicted_mentions": 157,
+      "predicted_chars": 1695,
+      "fp_chars": 11,
+      "fp_boundary": 2,
+      "fp_outside": 1,
+      "strict_entity": {
+        "tp": 154,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.9808917197452229,
+        "recall": 0.9871794871794872,
+        "f1": 0.9840255591054313,
+        "support": 156
+      }
+    },
+    "PERSON": {
+      "gold_mentions": 3382,
+      "gold_chars": 65062,
+      "fn_chars": 165,
+      "full_miss": 36,
+      "partial_miss": 3,
+      "complete_mentions": 3343,
+      "predicted_mentions": 3383,
+      "predicted_chars": 65592,
+      "fp_chars": 695,
+      "fp_boundary": 30,
+      "fp_outside": 47,
+      "strict_entity": {
+        "tp": 3277,
+        "fp": 106,
+        "fn": 105,
+        "precision": 0.9686668637304168,
+        "recall": 0.9689532820816085,
+        "f1": 0.968810051736881,
+        "support": 3382
+      }
+    },
+    "PERSONAL_ID": {
+      "gold_mentions": 2,
+      "gold_chars": 10,
+      "fn_chars": 10,
+      "full_miss": 2,
+      "partial_miss": 0,
+      "complete_mentions": 0,
+      "strict_entity": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2
+      }
+    },
+    "PHONE": {
+      "gold_mentions": 181,
+      "gold_chars": 2396,
+      "fn_chars": 0,
+      "full_miss": 0,
+      "partial_miss": 0,
+      "complete_mentions": 181,
+      "predicted_mentions": 202,
+      "predicted_chars": 2522,
+      "fp_chars": 126,
+      "fp_boundary": 4,
+      "fp_outside": 21,
+      "strict_entity": {
+        "tp": 177,
+        "fp": 25,
+        "fn": 4,
+        "precision": 0.8762376237623762,
+        "recall": 0.9779005524861878,
+        "f1": 0.9242819843342036,
+        "support": 181
+      }
+    },
+    "TAX_IDENTIFIER": {
+      "gold_mentions": 251,
+      "gold_chars": 2668,
+      "fn_chars": 1,
+      "full_miss": 0,
+      "partial_miss": 1,
+      "complete_mentions": 250,
+      "predicted_mentions": 285,
+      "predicted_chars": 2696,
+      "fp_chars": 29,
+      "fp_boundary": 6,
+      "fp_outside": 5,
+      "strict_entity": {
+        "tp": 244,
+        "fp": 12,
+        "fn": 7,
+        "precision": 0.953125,
+        "recall": 0.9721115537848606,
+        "f1": 0.9625246548323472,
+        "support": 251
+      }
+    }
+  }
+}

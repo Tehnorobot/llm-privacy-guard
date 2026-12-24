@@ -1,0 +1,10 @@
+{
+  "mode": "offline_span_replay_not_http",
+  "run": "runs/russian_pii_66k/rubert-v1",
+  "data_sha256": "13d7ccb67e8ac5915e8428d2753e59e50383290bfb4f90de26a5b590a7d22efd",
+  "prediction_sha256": "9e210084ad21fa19bac6f7b7c13292c567f9dbeca5b8448cba1ca6cf8e3bdb84",
+  "evaluator_metrics_sha256": "07a7c5d56d1133d19121db14d7a909aa2717b05b86c8549c5dc20c7ad66f31e4",
+  "alignment_sha256": "601a3de003c9880fbb69bab839447c2fe34723c3da480478b6fc4f3276b40a9f",
+  "note": "http_status=200 is a locally constructed successful response, not an HTTP measurement.",
+  "verified_against_saved_metrics": true
+}

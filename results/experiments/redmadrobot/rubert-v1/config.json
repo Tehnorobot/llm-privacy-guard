@@ -1,0 +1,92 @@
+{
+  "data": "datasets/seed-42/redmadrobot",
+  "output": "runs/redmadrobot/rubert-v1",
+  "device": "mps",
+  "epochs": 8,
+  "batch_size": 4,
+  "grad_accum": 4,
+  "max_length": 256,
+  "stride": 64,
+  "lr": 2e-05,
+  "seed": 42,
+  "max_steps": null,
+  "check": false,
+  "check_model": false,
+  "model": "DeepPavlov/rubert-base-cased",
+  "revision": "4036cab694767a299f2b9e6492909664d9414229",
+  "bio_labels": [
+    "O",
+    "B-ADDRESS",
+    "I-ADDRESS",
+    "B-BANK_ACCOUNT",
+    "I-BANK_ACCOUNT",
+    "B-BANK_ROUTING_NUMBER",
+    "I-BANK_ROUTING_NUMBER",
+    "B-CREDIT_CARD",
+    "I-CREDIT_CARD",
+    "B-DATE_OF_BIRTH",
+    "I-DATE_OF_BIRTH",
+    "B-EMAIL",
+    "I-EMAIL",
+    "B-IP_ADDRESS",
+    "I-IP_ADDRESS",
+    "B-ORDER_ID",
+    "I-ORDER_ID",
+    "B-ORG_REGISTRATION_ID",
+    "I-ORG_REGISTRATION_ID",
+    "B-PERSON",
+    "I-PERSON",
+    "B-PERSONAL_ID",
+    "I-PERSONAL_ID",
+    "B-PHONE",
+    "I-PHONE",
+    "B-SHIPMENT_ID",
+    "I-SHIPMENT_ID",
+    "B-TAX_IDENTIFIER",
+    "I-TAX_IDENTIFIER",
+    "B-TOKEN",
+    "I-TOKEN",
+    "B-USERNAME",
+    "I-USERNAME",
+    "B-VEHICLE_IDENTIFIER",
+    "I-VEHICLE_IDENTIFIER"
+  ],
+  "torch": "2.15.0",
+  "transformers": "5.22.1",
+  "files": {
+    "train": "24d829c9b854b6980422a565d6814d55ae6956e2b182a808a81c57a5d71c34e6",
+    "val": "2bf9be5b192640ed53efa7b8addc311a31be9b7cfe90510b08a40225d83f4781",
+    "test": "f6d59d0fbb8501b85b9bf345a066e931dbf5e651c76b0f71d772c2f39c6ef8c4"
+  },
+  "script_sha256": {
+    "train.py": "0e40da7fff6d179b4bd5da8b8ecf837d3b690bd6e008f30027a1c898220c7f2c",
+    "ner.py": "007a59e6a762fdebb9ea0e088e5f3e991ab658aae49329914089e8fd1fd73063"
+  },
+  "audit": {
+    "train": {
+      "tokens": 122784,
+      "documents": 2107,
+      "long_documents": 95,
+      "windows": 2330,
+      "entities": 2817,
+      "ignored_tokens": 2035
+    },
+    "val": {
+      "ignored_tokens": 231,
+      "tokens": 15899,
+      "documents": 234,
+      "long_documents": 14,
+      "windows": 268,
+      "entities": 311
+    },
+    "test": {
+      "tokens": 31041,
+      "documents": 500,
+      "long_documents": 25,
+      "windows": 560,
+      "entities": 677,
+      "ignored_tokens": 451
+    }
+  },
+  "smoke_only": false
+}

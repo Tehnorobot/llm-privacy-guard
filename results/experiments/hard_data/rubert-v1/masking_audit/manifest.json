@@ -1,0 +1,10 @@
+{
+  "mode": "offline_span_replay_not_http",
+  "run": "runs/hard_data/rubert-v1",
+  "data_sha256": "756449172b702fb315bd61e123026d3b13add0914567b0c01b3e0dacec489afe",
+  "prediction_sha256": "c9680913f42130347f27004264f80cde61a09409d5a0e31ec164677dbd1afa8b",
+  "evaluator_metrics_sha256": "07a7c5d56d1133d19121db14d7a909aa2717b05b86c8549c5dc20c7ad66f31e4",
+  "alignment_sha256": "601a3de003c9880fbb69bab839447c2fe34723c3da480478b6fc4f3276b40a9f",
+  "note": "http_status=200 is a locally constructed successful response, not an HTTP measurement.",
+  "verified_against_saved_metrics": true
+}
