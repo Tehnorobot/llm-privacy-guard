@@ -3,14 +3,22 @@ import re
 from collections import Counter
 from typing import TypeVar
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from models.llms.litellm_model import InvalidLLMResponse, LiteLLM
 from prompts.anonymization import ANONYMIZATION_PROMPT
 from prompts.deanonymization import DEANONYMIZATION_PROMPT
-from schemas.documents import MARKER_PATTERN, AnonymizedDocument, MappingEntry, TextDocument
+from schemas.documents import (
+    MARKER_PATTERN,
+    AnonymizedDocument,
+    DetectionResult,
+    MappingEntry,
+    Metadata,
+    TextDocument,
+)
+from services.requisite_rules import TextSpan, find_requisite_spans
 
-ResultDocument = TypeVar("ResultDocument", bound=TextDocument)
+ResultDocument = TypeVar("ResultDocument", bound=BaseModel)
 
 ANGLE_TOKEN_PATTERN = re.compile(r"<[^<>\r\n]+>")
 EXACT_IDENTIFIER_TYPES = frozenset(
@@ -23,6 +31,9 @@ EXACT_IDENTIFIER_TYPES = frozenset(
         "BANK_ACCOUNT",
         "TOKEN",
         "DATE_OF_BIRTH",
+        "TAX_IDENTIFIER",
+        "ORG_REGISTRATION_ID",
+        "BANK_ROUTING_NUMBER",
     }
 )
 
@@ -106,18 +117,66 @@ class PrivacyGuard:
             raise InvalidLLMResponse
 
     async def anonymize(self, document: TextDocument) -> AnonymizedDocument:
-        result = await self._generate(document, ANONYMIZATION_PROMPT, AnonymizedDocument)
-        for marker in re.findall(MARKER_PATTERN, result.text):
-            if marker not in result.metadata.mapping and marker not in document.text:
+        detected = await self._generate(document, ANONYMIZATION_PROMPT, DetectionResult)
+        types: dict[str, str] = {}
+        for value in detected.values:
+            if value.original not in document.text:
                 raise InvalidLLMResponse
-        for marker, entry in result.metadata.mapping.items():
-            if marker in document.text:
+            previous = types.setdefault(value.original, value.type)
+            if previous != value.type:
                 raise InvalidLLMResponse
-            if marker not in result.text:
-                raise InvalidLLMResponse
-            if entry.original not in document.text:
-                raise InvalidLLMResponse
-        return result
+
+        reserved = [match.span() for match in re.finditer(MARKER_PATTERN, document.text)]
+        spans: list[TextSpan] = []
+
+        if types:
+            pattern = re.compile(
+                "|".join(re.escape(value) for value in sorted(types, key=len, reverse=True))
+            )
+            for match in pattern.finditer(document.text):
+                start, end = match.span()
+                if any(start < r_end and end > r_start for r_start, r_end in reserved):
+                    continue
+                spans.append(TextSpan(start=start, end=end, entity_type=types[match.group()]))
+
+        for req_span in find_requisite_spans(document.text):
+            if any(
+                req_span.start < r_end and req_span.end > r_start for r_start, r_end in reserved
+            ):
+                continue
+            if any(req_span.start < s.end and req_span.end > s.start for s in spans):
+                continue
+            spans.append(req_span)
+
+        if not spans:
+            return AnonymizedDocument(text=document.text, metadata=Metadata(mapping={}))
+
+        spans.sort(key=lambda span: (span.start, span.end))
+        mapping: dict[str, MappingEntry] = {}
+        markers: dict[tuple[str, str], str] = {}
+        next_number: dict[str, int] = {}
+        parts: list[str] = []
+        cursor = 0
+
+        for span in spans:
+            parts.append(document.text[cursor : span.start])
+            original = document.text[span.start : span.end]
+            key = (original, span.entity_type)
+            if key not in markers:
+                kind = span.entity_type
+                number = next_number.get(kind, 1)
+                marker = f"<{kind}_{number}>"
+                while marker in document.text:
+                    number += 1
+                    marker = f"<{kind}_{number}>"
+                next_number[kind] = number + 1
+                markers[key] = marker
+                mapping[marker] = MappingEntry(original=original, type=kind)
+            parts.append(markers[key])
+            cursor = span.end
+
+        parts.append(document.text[cursor:])
+        return AnonymizedDocument(text="".join(parts), metadata=Metadata(mapping=mapping))
 
     async def deanonymize(self, document: AnonymizedDocument) -> TextDocument:
         mapping = document.metadata.mapping
