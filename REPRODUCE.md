@@ -4,19 +4,21 @@
 
 ## Model archives
 
-The planned distribution is **one ZIP archive per selected checkpoint**
-in access-controlled team storage, separate from Git. No download links
-are included. Choose the model for the target dataset: label vocabularies
-differ across corpora.
+Each link opens one fine-tuned checkpoint on Google Drive. The ZIP files
+are stored outside Git and contain models, not datasets. Choose the
+checkpoint for the target corpus: label vocabularies differ across datasets.
+
+**Access:** Anyone with a link can access the corresponding archive.
+Check sharing permissions before publishing this page, especially for Hard Data.
 
 | Archive name | Dataset | Backbone | Training run | Selected epoch |
 |---|---|---|---|---:|
-| `hard_data-rubert-epoch-04.zip` | hard_data | RuBERT | `rubert-v1` | 4 |
-| `hard_data-xlmr-epoch-03.zip` | hard_data | XLM-R | `xlmr-v1-4epochs` | 3 |
-| `redmadrobot-rubert-epoch-13.zip` | redmadrobot | RuBERT | `rubert-v2-16epochs` | 13 |
-| `redmadrobot-xlmr-epoch-09.zip` | redmadrobot | XLM-R | `xlmr-v2-16epochs` | 9 |
-| `russian_pii_66k-rubert-epoch-02.zip` | russian_pii_66k | RuBERT | `rubert-v1` | 2 |
-| `russian_pii_66k-xlmr-epoch-02.zip` | russian_pii_66k | XLM-R | `xlmr-v1-3epochs` | 2 |
+| [`hard_data-rubert-epoch-04.zip`](https://drive.google.com/file/d/14BInY_Vg02KIWqyx0LEliangSEeg2WOX/view?usp=drivesdk) | hard_data | RuBERT | `rubert-v1` | 4 |
+| [`hard_data-xlmr-epoch-03.zip`](https://drive.google.com/file/d/1-YChvG-Ow3I2Xyqq9rOl6E287KwkJ1GC/view?usp=drivesdk) | hard_data | XLM-R | `xlmr-v1-4epochs` | 3 |
+| [`redmadrobot-rubert-epoch-13.zip`](https://drive.google.com/file/d/1NhQ-BeLNydq8tVUkgcKVII9YxTPG8kLI/view?usp=drivesdk) | redmadrobot | RuBERT | `rubert-v2-16epochs` | 13 |
+| [`redmadrobot-xlmr-epoch-09.zip`](https://drive.google.com/file/d/1jMuT8UsgT3sMDoU2ymI9EXkUISi_0oP1/view?usp=drivesdk) | redmadrobot | XLM-R | `xlmr-v2-16epochs` | 9 |
+| [`russian_pii_66k-rubert-epoch-02.zip`](https://drive.google.com/file/d/1ucZMZt6p1DR6cM3nSD64GJ4qmyLdYS7o/view?usp=drivesdk) | russian_pii_66k | RuBERT | `rubert-v1` | 2 |
+| [`russian_pii_66k-xlmr-epoch-02.zip`](https://drive.google.com/file/d/1mt12hdo6ZgpSiEM8AZdtGqFpJNI_NZul/view?usp=drivesdk) | russian_pii_66k | XLM-R | `xlmr-v1-3epochs` | 2 |
 
 Each archive preserves the checkpoint path in the
 [model registry](results/selected_models.json). For example:
