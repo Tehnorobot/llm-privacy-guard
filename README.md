@@ -26,6 +26,7 @@ Start with the [knowledge base](docs/index.md).
 - [Model configuration](docs/CONFIGURATION.md): gateway settings and generation protocol.
 - [Correctness](docs/QUALITY.md): enforced checks and model-dependent limitations.
 - [Evaluation](docs/EVALUATION.md): datasets, fixed inputs, metrics, language statistics, and judging.
+- [Hybrid test evaluation](docs/HYBRID_EVALUATION.md) runs RuBERT and B2 on the three frozen test sets.
 - [Diagnostics](docs/DIAGNOSTICS.md): structured logs and request correlation.
 
 ## Implementation Map

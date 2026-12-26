@@ -98,11 +98,10 @@ are rejected. Judge generation uses plain text for a strict 0–3 score; the
 transformation service requests a JSON object. Neither integration silently
 changes models or retries requests.
 
-`evaluation.restoration_modes` selects `prepared`, `service`, or both. Prepared-only
-mode requires `evaluation.prepared_cases`, with no transformer configuration or
-transformation HTTP calls. Service mode requires `transformer.url`. Inactive modes
-are omitted from requests and reports. Use a new prepared-data directory when
-changing the selection; existing comparison inputs remain fixed.
+`evaluation.restoration_modes` selects `prepared`, `service`, both modes, or `[]`
+for anonymization only. Prepared-only mode requires `evaluation.prepared_cases`.
+Service mode requires `transformer.url`. Both restoration modes require a judge
+config. Use a new prepared-data directory when changing the selection.
 
 See [Evaluation protocol](EVALUATION.md) for semantics and
 [Evaluation guide](../contrib/EVALUATION_GUIDE.md) for configuration and execution.

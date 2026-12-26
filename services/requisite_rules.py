@@ -1,15 +1,10 @@
 """Targeted regex detectors for Russian business requisites (INN, KPP, BIK, OGRN)."""
 
 import re
-from dataclasses import dataclass
 
+from schemas.documents import TextSpan
 
-@dataclass(frozen=True)
-class TextSpan:
-    start: int
-    end: int
-    entity_type: str
-
+REQUISITE_TYPES = frozenset({"TAX_IDENTIFIER", "BANK_ROUTING_NUMBER", "ORG_REGISTRATION_ID"})
 
 _SEP = r"[\s:\-\u2013\u2014№#]*"
 

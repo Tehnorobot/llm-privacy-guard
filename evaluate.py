@@ -60,14 +60,15 @@ async def execute(args):
             print(f"Prepared data: {directory}")
         else:
             settings = config.models.judge
-            address, key = settings.connection()
-            judge = LiteLLM(
-                model_name=settings.name,
-                base_url=address,
-                api_key=key,
-                temperature=settings.temperature,
-                timeout=config.evaluation.request_timeout_seconds,
-            )
+            if config.evaluation.restoration_modes and settings is not None:
+                address, key = settings.connection()
+                judge = LiteLLM(
+                    model_name=settings.name,
+                    base_url=address,
+                    api_key=key,
+                    temperature=settings.temperature,
+                    timeout=config.evaluation.request_timeout_seconds,
+                )
             report = await run(config, datasets, run_id, client, judge, annotator)
             print(f"Evaluation {report['status']}: {directory / 'report.md'}")
             if report["status"] != "completed":

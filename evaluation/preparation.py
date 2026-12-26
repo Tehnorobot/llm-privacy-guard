@@ -55,6 +55,10 @@ def preparation_inputs(config: EvaluationConfig, datasets: list[str], annotator)
         sources[name] = [
             {"path": str(path), "sha256": file_hash(path)} for path in source_files(settings.path)
         ]
+        if settings.sha256 is not None and (
+            len(sources[name]) != 1 or sources[name][0]["sha256"] != settings.sha256
+        ):
+            raise ValueError(f"{name}: source SHA-256 differs from the configured test set.")
     modes = config.evaluation.restoration_modes
     prepared = config.evaluation.prepared_cases if "prepared" in modes else None
     fixture_hash = None
@@ -137,11 +141,14 @@ async def prepare(config: EvaluationConfig, datasets: list[str], client, annotat
                 f"Prepared {name}: {count} documents, {excluded} invalid documents excluded",
                 flush=True,
             )
-        seeds = [gold_case(document) for document in documents]
         modes = config.evaluation.restoration_modes
         write_jsonl(root / "anonymization.jsonl", (item.model_dump() for item in documents))
-        write_jsonl(root / "restoration.jsonl", (item.model_dump() for item in seeds))
-        names = ["anonymization.jsonl", "restoration.jsonl", "language.annotations.jsonl"]
+        names = ["anonymization.jsonl", "language.annotations.jsonl"]
+        seeds = []
+        if modes:
+            seeds = [gold_case(document) for document in documents]
+            write_jsonl(root / "restoration.jsonl", (item.model_dump() for item in seeds))
+            names.append("restoration.jsonl")
         if "prepared" in modes:
             prepared = load_prepared_cases(config.evaluation.prepared_cases, seeds)
             write_jsonl(

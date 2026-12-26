@@ -34,8 +34,9 @@ Example response:
 }
 ```
 
-The model generates the anonymized text and metadata together. Each original
-value must be an exact source substring. Newly generated markers must not
+The B2 model returns detected values and their types. The service applies spans
+and builds the mapping from the original text. Each original value must be an
+exact source substring. Newly generated markers must not
 conflict with the source and must have corresponding mapping entries.
 Every mapping key must occur in the result. If no data is hidden, the expected
 result is unchanged text with an empty mapping.
@@ -45,6 +46,13 @@ dates of birth, personal identifiers, bank accounts, card numbers, IP addresses,
 and access secrets. Ordinary dates, amounts, and public organization names are
 not hidden by themselves. Identical values reuse a marker; different original
 word forms receive separate markers.
+
+### Hybrid Anonymization
+
+`POST /v1/hybrid/{dataset}/anonymize` uses the same JSON request and response.
+The dataset key selects its local RuBERT checkpoint. A successful response based
+only on RuBERT after a B2 failure includes `X-Privacy-Guard-B2-Fallback`.
+See [Hybrid test evaluation](HYBRID_EVALUATION.md) for dataset keys and startup.
 
 ## Metadata
 

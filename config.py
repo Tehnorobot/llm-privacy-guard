@@ -47,7 +47,7 @@ class LanguageModelSettings(Settings):
 
 
 class Models(Settings):
-    judge: ModelSettings
+    judge: ModelSettings | None = None
     language_detector: LanguageModelSettings
 
 
@@ -76,6 +76,7 @@ class TransformerSettings(Settings):
 class DatasetSettings(Settings):
     processor: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     path: Path
+    sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
 class LanguageProcessing(Settings):
@@ -96,7 +97,7 @@ class LanguageProcessing(Settings):
 
 class EvaluationSettings(Settings):
     restoration_modes: list[Literal["prepared", "service"]] = Field(
-        default_factory=lambda: ["prepared", "service"], min_length=1
+        default_factory=lambda: ["prepared", "service"]
     )
     language_processing: LanguageProcessing = Field(default_factory=LanguageProcessing)
     request_timeout_seconds: float = Field(default=600, gt=0)
@@ -121,7 +122,9 @@ class EvaluationConfig(Settings):
     evaluation: EvaluationSettings
 
     @model_validator(mode="after")
-    def required_transformer(self):
+    def required_restoration_settings(self):
+        if self.evaluation.restoration_modes and self.models.judge is None:
+            raise ValueError("Restoration evaluation requires models.judge.")
         if "service" in self.evaluation.restoration_modes and self.transformer is None:
             raise ValueError("Service restoration mode requires transformer.url.")
         return self
@@ -168,9 +171,9 @@ def load_config(path: Path) -> EvaluationConfig:
     evaluation.artifacts_dir = resolve_path(path.parent, evaluation.artifacts_dir)
     if evaluation.prepared_cases is not None:
         evaluation.prepared_cases = resolve_path(path.parent, evaluation.prepared_cases)
-    for model in (settings.models.judge,):
-        if model.base_url is None:
-            address = os.environ.get("LITELLM_BASE_URL")
-            if address:
-                model.base_url = HttpUrl(address)
+    judge = settings.models.judge
+    if judge is not None and judge.base_url is None:
+        address = os.environ.get("LITELLM_BASE_URL")
+        if address:
+            judge.base_url = HttpUrl(address)
     return settings

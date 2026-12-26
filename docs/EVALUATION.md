@@ -33,10 +33,11 @@ restoration.
 judging, language annotation, and metric calculation. The
 CLI selects datasets by their keys in [config.yaml](../config.yaml).
 
-`evaluation.restoration_modes` selects `[prepared]`, `[service]`, or
-`[prepared, service]` (the default). The list must be nonempty and contain no
-duplicates. Only selected modes are prepared, requested, scored, and shown in
-reports. Anonymization is evaluated in every selection.
+`evaluation.restoration_modes` selects `[prepared]`, `[service]`,
+`[prepared, service]` (the default), or `[]` for anonymization only. The list
+must contain unique modes. Only selected modes are prepared, requested, scored,
+and shown in reports. Anonymization is evaluated in every selection.
+An anonymization-only run uses no judge or transformation service.
 
 Prepared-only evaluation requires `evaluation.prepared_cases`; `prepare` then
 validates the supplied cases and performs local dataset/language preparation

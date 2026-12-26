@@ -15,8 +15,9 @@ from schemas.documents import (
     MappingEntry,
     Metadata,
     TextDocument,
+    TextSpan,
 )
-from services.requisite_rules import TextSpan, find_requisite_spans
+from services.requisite_rules import find_requisite_spans
 
 ResultDocument = TypeVar("ResultDocument", bound=BaseModel)
 
@@ -95,6 +96,36 @@ def _marker_regex(keys: list[str]) -> re.Pattern[str]:
     return re.compile("|".join(re.escape(key) for key in sorted(keys, key=len, reverse=True)))
 
 
+def mask_spans(text: str, spans: list[TextSpan]) -> AnonymizedDocument:
+    mapping: dict[str, MappingEntry] = {}
+    markers: dict[tuple[str, str], str] = {}
+    next_number: Counter[str] = Counter()
+    existing_markers = set(re.findall(MARKER_PATTERN, text))
+    parts: list[str] = []
+    cursor = 0
+
+    for span in sorted(spans, key=lambda span: (span.start, span.end)):
+        if not cursor <= span.start < span.end <= len(text):
+            raise ValueError("Anonymization spans must be in bounds and non-overlapping.")
+        parts.append(text[cursor : span.start])
+        original = text[span.start : span.end]
+        kind = span.entity_type
+        key = (original, kind)
+        if key not in markers:
+            while True:
+                next_number[kind] += 1
+                marker = f"<{kind}_{next_number[kind]}>"
+                if marker not in existing_markers:
+                    break
+            markers[key] = marker
+            mapping[marker] = MappingEntry(original=original, type=kind)
+        parts.append(markers[key])
+        cursor = span.end
+
+    parts.append(text[cursor:])
+    return AnonymizedDocument(text="".join(parts), metadata=Metadata(mapping=mapping))
+
+
 class PrivacyGuard:
     def __init__(self, llm: LiteLLM):
         self.llm = llm
@@ -117,6 +148,9 @@ class PrivacyGuard:
             raise InvalidLLMResponse
 
     async def anonymize(self, document: TextDocument) -> AnonymizedDocument:
+        return mask_spans(document.text, await self.detect_spans(document))
+
+    async def detect_spans(self, document: TextDocument) -> list[TextSpan]:
         detected = await self._generate(document, ANONYMIZATION_PROMPT, DetectionResult)
         types: dict[str, str] = {}
         for value in detected.values:
@@ -148,35 +182,7 @@ class PrivacyGuard:
                 continue
             spans.append(req_span)
 
-        if not spans:
-            return AnonymizedDocument(text=document.text, metadata=Metadata(mapping={}))
-
-        spans.sort(key=lambda span: (span.start, span.end))
-        mapping: dict[str, MappingEntry] = {}
-        markers: dict[tuple[str, str], str] = {}
-        next_number: dict[str, int] = {}
-        parts: list[str] = []
-        cursor = 0
-
-        for span in spans:
-            parts.append(document.text[cursor : span.start])
-            original = document.text[span.start : span.end]
-            key = (original, span.entity_type)
-            if key not in markers:
-                kind = span.entity_type
-                number = next_number.get(kind, 1)
-                marker = f"<{kind}_{number}>"
-                while marker in document.text:
-                    number += 1
-                    marker = f"<{kind}_{number}>"
-                next_number[kind] = number + 1
-                markers[key] = marker
-                mapping[marker] = MappingEntry(original=original, type=kind)
-            parts.append(markers[key])
-            cursor = span.end
-
-        parts.append(document.text[cursor:])
-        return AnonymizedDocument(text="".join(parts), metadata=Metadata(mapping=mapping))
+        return spans
 
     async def deanonymize(self, document: AnonymizedDocument) -> TextDocument:
         mapping = document.metadata.mapping

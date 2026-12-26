@@ -1,9 +1,19 @@
+from dataclasses import dataclass
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 MARKER_PATTERN = r"<[A-Z][A-Z0-9_]*_[0-9]+>"
 Marker = Annotated[str, StringConstraints(pattern=f"^{MARKER_PATTERN}$")]
+B2_FALLBACK_HEADER = "X-Privacy-Guard-B2-Fallback"
+B2Fallback = Literal["timeout", "invalid_response", "context_length", "upstream_error"]
+
+
+@dataclass(frozen=True)
+class TextSpan:
+    start: int
+    end: int
+    entity_type: str
 
 
 class StrictModel(BaseModel):

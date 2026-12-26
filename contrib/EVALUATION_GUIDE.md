@@ -29,8 +29,8 @@ Edit [config.yaml](../config.yaml):
 - Set the target address and both endpoint paths under `system`.
 - Set `transformer.url` to the transformation service's full operation URL.
 - Choose the judge and local language model settings under `models`.
-- Select `evaluation.restoration_modes`: `[prepared]`, `[service]`, or
-  `[prepared, service]`. The default is both modes.
+- Set `evaluation.restoration_modes` to `[prepared]`, `[service]`,
+  `[prepared, service]` (the default), or `[]` for anonymization only.
 - Set `evaluation.prepared_cases` to a reviewed JSONL file, or keep `null` while
   that set is unavailable. The prepared mode is then explicitly not configured.
 

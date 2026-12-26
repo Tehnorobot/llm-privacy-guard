@@ -1,0 +1,29 @@
+models:
+  language_detector:
+    path: models/weights/mixlid
+
+system:
+  name: llm-ner-hybrid
+  base_url: http://127.0.0.1:8000
+  endpoints:
+    anonymize: /v1/hybrid/{dataset}/anonymize
+
+datasets:
+  redmadrobot:
+    processor: reviewed
+    path: data/pii-seed42/redmadrobot/test/evaluation.jsonl
+    sha256: f6d59d0fbb8501b85b9bf345a066e931dbf5e651c76b0f71d772c2f39c6ef8c4
+  russian_pii_66k:
+    processor: reviewed
+    path: data/pii-seed42/russian_pii_66k/test/evaluation.jsonl
+    sha256: 13d7ccb67e8ac5915e8428d2753e59e50383290bfb4f90de26a5b590a7d22efd
+  hard_data:
+    processor: reviewed
+    path: data/pii-seed42/hard_data/test/evaluation.jsonl
+    sha256: 756449172b702fb315bd61e123026d3b13add0914567b0c01b3e0dacec489afe
+
+evaluation:
+  restoration_modes: []
+  request_timeout_seconds: 660
+  prepared_data_dir: data/prepared/hybrid-test
+  artifacts_dir: artifacts/evaluation-hybrid
