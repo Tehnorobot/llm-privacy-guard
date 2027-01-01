@@ -1,5 +1,6 @@
 import logging
 import time
+from typing import get_args
 from uuid import uuid4
 
 import httpx
@@ -7,10 +8,11 @@ from pydantic import ValidationError
 
 from diagnostics import error_details, log_event, safe_identifier
 from evaluation.schemas import HTTPResult
+from schemas.documents import B2_FALLBACK_HEADER, B2Fallback
 
 
 class EvaluationClient:
-    def __init__(self, timeout: float, *, transport=None):
+    def __init__(self, timeout: float | None = None, *, transport=None):
         self.client = httpx.AsyncClient(
             timeout=timeout, transport=transport, follow_redirects=False
         )
@@ -57,8 +59,13 @@ class EvaluationClient:
             http_status=response.status_code,
             elapsed_seconds=round(time.monotonic() - started, 3),
         )
+        fallback = response.headers.get(B2_FALLBACK_HEADER)
         return HTTPResult(
-            id=identifier, http_status=response.status_code, response_body=response.text, error=None
+            id=identifier,
+            http_status=response.status_code,
+            response_body=response.text,
+            error=None,
+            b2_error=fallback if fallback in get_args(B2Fallback) and response.is_success else None,
         )
 
     async def close(self):

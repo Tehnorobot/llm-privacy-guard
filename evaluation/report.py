@@ -1,4 +1,4 @@
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from evaluation.metrics import aggregate_anonymization, aggregate_restoration, ratio
 from evaluation.storage import write_json
@@ -20,9 +20,11 @@ def build_report(
     results = []
     for (dataset, languages), identifiers in groups.items():
         ids = set(identifiers)
+        anonymization_rows = [anonymization[i] for i in identifiers]
+        fallbacks = Counter(row["b2_error"] for row in anonymization_rows if row.get("b2_error"))
         result = {
             "dataset": dataset,
-            "anonymization": aggregate_anonymization([anonymization[i] for i in identifiers]),
+            "anonymization": aggregate_anonymization(anonymization_rows),
             "restoration": {
                 mode: aggregate_restoration(
                     [row for key, row in restoration[mode].items() if key in ids],
@@ -31,6 +33,8 @@ def build_report(
                 for mode in restoration
             },
         }
+        if fallbacks:
+            result["b2_fallbacks_by_reason"] = dict(fallbacks)
         if languages is not None:
             result["languages"] = list(languages)
         results.append(result)
@@ -77,14 +81,14 @@ def write_report(root, report):
         return f"{value:.4f}"
 
     modes = list(report["results"][0]["restoration"]) if report["results"] else []
-    judge_headers = " | ".join(f"{mode.title()} judge (0–3)" for mode in modes)
+    judge_headers = "".join(f" {mode.title()} judge (0–3) |" for mode in modes)
     lines = [
         f"# Evaluation: {report['run_id']}",
         "",
         f"Status: {report['status']}",
         "",
         "| Dataset | Languages | Precision | Recall | F1 | Complete mentions | "
-        f"Anonymization errors | {judge_headers} |",
+        f"Anonymization errors |{judge_headers}",
         "|---|---|---:|---:|---:|---:|---:|" + "---:|" * len(modes),
     ]
     for row in report["results"]:
@@ -102,24 +106,21 @@ def write_report(root, report):
         ]
         values.extend(display(row["restoration"][mode]["restoration_judge_mean"]) for mode in modes)
         lines.append(f"| {row['dataset']} | {languages} | " + " | ".join(values) + " |")
-    lines.extend(
-        [
-            "",
-            "Restoration modes are reported separately. Controls are excluded from the "
-            "main judge mean. See report.json for counts, errors, mode status, and entity "
-            "language groups.",
-            "",
-        ]
-    )
-    lines.extend(
-        [
-            "## Restoration Details",
-            "",
-            "| Dataset | Languages | Mode | Main / control cases | Judge mean | "
-            "Processing errors | Judge errors | Status |",
-            "|---|---|---|---:|---:|---:|---:|---|",
-        ]
-    )
+    if modes:
+        lines.extend(
+            [
+                "",
+                "Restoration modes are reported separately. Controls are excluded from the "
+                "main judge mean. See report.json for counts, errors, mode status, and entity "
+                "language groups.",
+                "",
+                "## Restoration Details",
+                "",
+                "| Dataset | Languages | Mode | Main / control cases | Judge mean | "
+                "Processing errors | Judge errors | Status |",
+                "|---|---|---|---:|---:|---:|---:|---|",
+            ]
+        )
     for row in report["results"]:
         languages = ", ".join(row["languages"]) if "languages" in row else "all"
         for mode, values in row["restoration"].items():
@@ -130,6 +131,17 @@ def write_report(root, report):
                 f"| {row['dataset']} | {languages} | {mode} | {cases} | {mean} | "
                 f"{values['processing_errors']} | {judge_errors} | {values['status']} |"
             )
+    fallbacks = [
+        (row["dataset"], reason, count)
+        for row in report["results"]
+        if "languages" not in row
+        for reason, count in sorted(row.get("b2_fallbacks_by_reason", {}).items())
+    ]
+    if fallbacks:
+        lines.extend(
+            ["", "## NER Fallbacks", "", "| Dataset | B2 error | Documents |", "|---|---|---:|"]
+        )
+        lines.extend(f"| {dataset} | {reason} | {count} |" for dataset, reason, count in fallbacks)
     lines.extend(
         [
             "",

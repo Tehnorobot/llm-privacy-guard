@@ -29,8 +29,8 @@ Edit [config.yaml](../config.yaml):
 - Set the target address and both endpoint paths under `system`.
 - Set `transformer.url` to the transformation service's full operation URL.
 - Choose the judge and local language model settings under `models`.
-- Select `evaluation.restoration_modes`: `[prepared]`, `[service]`, or
-  `[prepared, service]`. The default is both modes.
+- Set `evaluation.restoration_modes` to `[prepared]`, `[service]`,
+  `[prepared, service]` (the default), or `[]` for anonymization only.
 - Set `evaluation.prepared_cases` to a reviewed JSONL file, or keep `null` while
   that set is unavailable. The prepared mode is then explicitly not configured.
 
@@ -42,7 +42,9 @@ are supplied locally and are never downloaded by the evaluator.
 
 ## Start Services
 
-Start the target implementation separately. For this repository's service:
+Start the target implementation separately. For this repository's service,
+configure [the RuBERT checkpoints and LiteLLM](../README.md#run-the-service)
+before running the following command.
 
 ```bash
 uv run --frozen python main.py
@@ -212,8 +214,8 @@ that address or named environment variable instead.
 
 Start the implementation under test with its own startup command and model
 settings. Its anonymization and restoration API must follow the
-[document contracts](../docs/API.md). For this repository's service, the startup
-command is `uv run --frozen python main.py` with its `LITELLM_MODEL` configured.
+[document contracts](../docs/API.md). For this repository's service, follow
+[the startup instructions](../README.md#run-the-service).
 
 ### 5. Run and Read the Results
 

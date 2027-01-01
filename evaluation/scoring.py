@@ -52,9 +52,8 @@ def score_run(root: Path) -> dict:
     stats = indexed_rows(root / "entity.statistics.jsonl", identifiers)
     anonymization, entity_groups, annotation_errors = {}, defaultdict(Counter), []
     for document in documents:
-        response, error = parse_response(
-            HTTPResult.model_validate(responses[document.id]), AnonymizedDocument
-        )
+        row = HTTPResult.model_validate(responses[document.id])
+        response, error = parse_response(row, AnonymizedDocument)
         replacements = []
         if error is None:
             try:
@@ -62,6 +61,7 @@ def score_run(root: Path) -> dict:
             except ValueError:
                 error = "invalid_transform"
         anonymization[document.id] = anonymization_counts(document, replacements, error)
+        anonymization[document.id]["b2_error"] = row.b2_error if error is None else None
         masked = {i for item in replacements for i in range(item["start"], item["end"])}
         groups = defaultdict(list)
         for entity in document.entities:

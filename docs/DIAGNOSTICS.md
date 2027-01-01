@@ -24,6 +24,9 @@ events include the configured model, elapsed seconds, and completion finish
 reason when one is available. A `length` finish reason, for example, distinguishes
 an unfinished completion from invalid JSON or placeholder changes detected later.
 
+The `hybrid_anonymization` event includes the counts of NER, B2 and selected spans.
+`b2_error` records the fallback reason when the response uses the NER mask.
+
 Error events include exception classes, chained causes, and stack locations
 (file, line, and function). Upstream HTTP errors include the upstream status and
 provider request ID when supplied by the SDK, plus recognized machine-readable

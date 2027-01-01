@@ -504,6 +504,8 @@ dependencies = [
     { name = "pydantic" },
     { name = "python-dotenv" },
     { name = "pyyaml" },
+    { name = "torch" },
+    { name = "transformers" },
     { name = "uvicorn" },
 ]
 
@@ -515,8 +517,6 @@ dev = [
 ]
 evaluation = [
     { name = "pyarrow" },
-    { name = "torch" },
-    { name = "transformers" },
 ]
 
 [package.metadata]
@@ -533,8 +533,8 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1,<2" },
     { name = "pyyaml", specifier = ">=6,<7" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.11,<1" },
-    { name = "torch", marker = "extra == 'evaluation'", specifier = ">=2.6,<3" },
-    { name = "transformers", marker = "extra == 'evaluation'", specifier = ">=4.51,<6" },
+    { name = "torch", specifier = ">=2.6,<3" },
+    { name = "transformers", specifier = ">=4.51,<6" },
     { name = "uvicorn", specifier = ">=0.34,<1" },
 ]
 provides-extras = ["dev", "evaluation"]

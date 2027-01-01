@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from openai import APIConnectionError, APIError, APITimeoutError
@@ -8,8 +9,9 @@ from openai import APIConnectionError, APIError, APITimeoutError
 from diagnostics import configure_logging, error_details, install_request_logging, log_event
 from models import config
 from models.llms.litellm_model import InvalidLLMResponse, LiteLLM
-from schemas.documents import AnonymizedDocument, TextDocument
-from services.privacy_guard import PrivacyGuard
+from schemas.documents import B2_FALLBACK_HEADER, AnonymizedDocument, TextDocument
+from services.hybrid_guard import HybridGuard
+from services.privacy_guard import PrivacyGuard, RestorationError
 
 
 def error_response(status: int, code: str, message: str):
@@ -30,6 +32,15 @@ def create_app(llm: LiteLLM | None = None) -> FastAPI:
             model = llm
         app.state.privacy_guard = PrivacyGuard(model)
         try:
+            app.state.hybrid_guard = None
+            if config.HYBRID_NER_ROOT:
+                deadline = config.HYBRID_LLM_TIMEOUT_SECONDS
+                app.state.hybrid_guard = HybridGuard(
+                    app.state.privacy_guard,
+                    Path(config.HYBRID_NER_ROOT),
+                    config.HYBRID_NER_DEVICE,
+                    float(deadline) if deadline is not None else None,
+                )
             yield
         finally:
             await model.close()
@@ -46,9 +57,11 @@ def create_app(llm: LiteLLM | None = None) -> FastAPI:
     @app.exception_handler(InvalidLLMResponse)
     async def invalid_result(request, exception):
         log_event("privacy_guard", "invalid_llm_response", **error_details(exception))
-        return error_response(
-            502, "INVALID_LLM_RESPONSE", "The LLM returned an incomplete or invalid result."
-        )
+        if isinstance(exception, RestorationError):
+            message = str(exception)
+        else:
+            message = "The LLM returned an incomplete or invalid result."
+        return error_response(502, "INVALID_LLM_RESPONSE", message)
 
     @app.exception_handler(APIError)
     async def upstream_error(request, exception):
@@ -60,8 +73,16 @@ def create_app(llm: LiteLLM | None = None) -> FastAPI:
         return error_response(502, "LLM_REQUEST_FAILED", "LiteLLM could not complete the request.")
 
     @app.post("/v1/anonymize", response_model=AnonymizedDocument)
-    async def anonymize(document: TextDocument, request: Request):
-        return await request.app.state.privacy_guard.anonymize(document)
+    async def anonymize(document: TextDocument, request: Request, response: Response):
+        guard = request.app.state.hybrid_guard
+        if guard is None:
+            return error_response(
+                503, "NER_UNCONFIGURED", "Set HYBRID_NER_ROOT to the checkpoints."
+            )
+        result, fallback = await guard.anonymize(document)
+        if fallback is not None:
+            response.headers[B2_FALLBACK_HEADER] = fallback
+        return result
 
     @app.post("/v1/deanonymize", response_model=TextDocument)
     async def deanonymize(document: AnonymizedDocument, request: Request):

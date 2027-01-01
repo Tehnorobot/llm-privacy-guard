@@ -14,14 +14,14 @@ format is used for anonymization output and restoration input.
 
 A protected value is information selected for replacement, such as a person's
 name or phone number. A mention is a particular occurrence of that value.
-Repeated mentions with exactly the same spelling should use the same marker.
-Different source forms should have separate markers so their exact originals
-remain available. The baseline does not store a separate identity linking those
-forms and does not expose character offsets or a list of detected mentions.
+Repeated mentions with the same spelling and tag use the same marker. Different
+source forms have separate markers so their exact originals remain available.
+The hybrid uses character offsets internally. The API returns the masked text and
+its replacement mapping.
 
 ## Protection Categories
 
-The [anonymization prompt](../prompts/anonymization.py) requests these categories:
+The [B2 detection prompt](../prompts/anonymization.py) requests the following categories.
 
 | Category | Intended content |
 |---|---|
@@ -36,9 +36,10 @@ The [anonymization prompt](../prompts/anonymization.py) requests these categorie
 | `IP_ADDRESS` | IP addresses |
 | `TOKEN` | Access secrets and credentials |
 
-Ordinary dates, amounts, and public organization names are not protected solely
-because they occur. Detection is contextual and performed by the LLM. The schema
-checks category-name syntax; it does not restrict the field to this category list.
+The RuBERT checkpoints contribute tags from their respective training label sets,
+including cities, usernames, and order identifiers. B2 also finds labeled tax
+and bank requisites through [local rules](../services/requisite_rules.py).
+The mapping schema accepts the resulting uppercase category names.
 
 ## Marker
 
@@ -66,8 +67,8 @@ prove that it belongs to the supplied text.
 
 ## Restored Text
 
-Restored text is the input text after known markers have been replaced by the
-LLM. Names and proper nouns can be inflected according to sentence context,
+Restored text is the input text after replacing known markers. The service
+substitutes exact identifiers directly. Names and proper nouns can be inflected according to sentence context,
 including Russian grammatical cases. This is contextual restoration, not a
 promise of character-for-character equality for every source/response pair.
 The response contains only `text` and does not modify or return the mapping.

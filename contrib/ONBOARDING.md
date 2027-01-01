@@ -11,6 +11,8 @@ cp .env.example .env
 
 Fill in the three LiteLLM connection settings in `.env`. Keep your real key out
 of version control. See [Configuration](../docs/CONFIGURATION.md) for their meaning.
+Set `HYBRID_NER_ROOT` to the directory containing the
+[three RuBERT checkpoints](../README.md#rubert-checkpoints).
 
 ```bash
 uv run --frozen python main.py
@@ -26,8 +28,8 @@ Prerequisites: Docker, VS Code, and its Dev Containers extension.
 1. Open this repository in VS Code.
 2. Run **Dev Containers: Reopen in Container**.
 3. Wait for the image build and `uv sync --frozen --extra dev` to finish.
-4. Create `.env` from `.env.example` if it does not already exist, then set your key,
-   gateway address, and model name.
+4. Create `.env` from `.env.example` and set the gateway connection and checkpoint
+   directory. Use a model path accessible inside the container.
 5. Run `uv run --frozen python main.py` in the container terminal.
 6. Open the forwarded port `8000` and its `/docs` page.
 

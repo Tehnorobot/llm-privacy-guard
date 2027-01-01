@@ -10,6 +10,22 @@ from models.llms.litellm_model import InvalidLLMResponse, LiteLLM
 from schemas.documents import TextDocument
 
 
+def test_default_clients_have_no_local_timeout():
+    async def scenario():
+        model = LiteLLM(
+            model_name="test-model", base_url="http://gateway.test/v1", api_key="fixture-key"
+        )
+        evaluator = EvaluationClient()
+        try:
+            assert model.client.timeout is None
+            assert evaluator.client.timeout == httpx.Timeout(None)
+        finally:
+            await model.close()
+            await evaluator.close()
+
+    asyncio.run(scenario())
+
+
 @pytest.mark.parametrize("temperature", [0, 0.7])
 def test_judge_uses_plain_text_and_transformer_uses_json_output(temperature):
     requests = []

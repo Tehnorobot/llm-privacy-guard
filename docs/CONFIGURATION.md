@@ -19,6 +19,18 @@ observe subsequent environment changes.
 Both operations share the configured model. There is no per-request model
 selection and no built-in provider routing beyond the configured gateway.
 
+## RuBERT Settings
+
+| Setting | Meaning |
+|---|---|
+| `HYBRID_NER_ROOT` | Directory containing all three extracted checkpoints under `runs/`. Required for anonymization. |
+| `HYBRID_NER_DEVICE` | PyTorch device for RuBERT inference. Defaults to `cpu`. |
+| `HYBRID_LLM_TIMEOUT_SECONDS` | Optional deadline for the B2 call. A timeout activates NER fallback. |
+
+Checkpoint paths and token-window settings are declared in [models/rubert.py](../models/rubert.py).
+Every document uses all three checkpoints. Download instructions and archive names
+are listed in [RuBERT checkpoints](../README.md#rubert-checkpoints).
+
 ## Generation Request
 
 [LiteLLM.generate()](../models/llms/litellm_model.py) uses `AsyncOpenAI` with the
@@ -30,9 +42,9 @@ configured base URL and sends a Chat Completions request containing:
 - `response_format`: `{"type": "json_object"}`;
 - `temperature`: `0`.
 
-The gateway and model must support this protocol. The privacy guard sends no
-explicit generation-length limit and does not override the SDK timeout.
-Automatic SDK retries are disabled with `max_retries=0`.
+The gateway and model must support this protocol. The gateway controls the
+available generation length. The client disables automatic SDK retries with
+`max_retries=0`.
 
 ### Shared Client
 
@@ -48,9 +60,11 @@ The privacy guard and transformation service pass `json_output=True` to request
 `response_format: {"type": "json_object"}`. JSON parsing and domain validation
 belong to the calling component.
 
-Judge requests use `evaluation.request_timeout_seconds`; transformation requests
-use 600 seconds. All callers share completion validation, request diagnostics,
-disabled SDK retries, and client cleanup.
+Requests wait for a response without a local timeout by default. To set a
+timeout for the evaluator's HTTP requests and judge calls, specify
+`evaluation.request_timeout_seconds`. To limit the B2 stage in the hybrid,
+set `HYBRID_LLM_TIMEOUT_SECONDS`. The gateway or network infrastructure can
+impose its own deadlines.
 
 ## Completion Interpretation
 
@@ -65,10 +79,10 @@ recover an answer. The model is instructed to return the expected JSON object.
 
 ## Document Size
 
-The input is neither split nor shortened. Available context and output capacity
-are properties of the configured gateway and model. A provider rejection is
-reported as an upstream failure; an unfinished generation is reported as an
-invalid model result. The baseline has no document-size negotiation protocol.
+LiteLLM receives the complete input in one request. The gateway and model
+determine the available context and output capacity. RuBERT covers the document
+in overlapping token windows. When the gateway rejects the input or returns a
+truncated B2 completion, anonymization uses the RuBERT mask.
 
 ## Evaluation and Transformation Configuration
 
@@ -98,11 +112,10 @@ are rejected. Judge generation uses plain text for a strict 0–3 score; the
 transformation service requests a JSON object. Neither integration silently
 changes models or retries requests.
 
-`evaluation.restoration_modes` selects `prepared`, `service`, or both. Prepared-only
-mode requires `evaluation.prepared_cases`, with no transformer configuration or
-transformation HTTP calls. Service mode requires `transformer.url`. Inactive modes
-are omitted from requests and reports. Use a new prepared-data directory when
-changing the selection; existing comparison inputs remain fixed.
+`evaluation.restoration_modes` selects `prepared`, `service`, both modes, or `[]`
+for anonymization only. Prepared-only mode requires `evaluation.prepared_cases`.
+Service mode requires `transformer.url`. Both restoration modes require a judge
+config. Use a new prepared-data directory when changing the selection.
 
 See [Evaluation protocol](EVALUATION.md) for semantics and
 [Evaluation guide](../contrib/EVALUATION_GUIDE.md) for configuration and execution.

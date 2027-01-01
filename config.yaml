@@ -37,6 +37,5 @@ evaluation:
     min_token_score: 0.8
     min_language_letters: 3
     technical_entities: [PHONE, EMAIL, PERSONAL_ID, BANK_ACCOUNT, CREDIT_CARD, IP_ADDRESS, TOKEN]
-  request_timeout_seconds: 600
   prepared_data_dir: data/evaluation_prepared
   artifacts_dir: artifacts/evaluation

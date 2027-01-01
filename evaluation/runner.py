@@ -1,6 +1,7 @@
 import json
 import re
 from collections import Counter
+from urllib.parse import quote
 
 import yaml
 
@@ -29,8 +30,11 @@ from schemas.documents import AnonymizedDocument, TextDocument
 async def request_saved(client, path, saved, identifier, url, payload):
     if identifier not in saved:
         result = await client.post(identifier, url, payload)
-        append_jsonl(path, result.model_dump())
-        saved[identifier] = result.model_dump()
+        record = result.model_dump()
+        if result.b2_error is None:
+            record.pop("b2_error")
+        append_jsonl(path, record)
+        saved[identifier] = record
     return HTTPResult.model_validate(saved[identifier])
 
 
@@ -70,6 +74,12 @@ async def run(config: EvaluationConfig, datasets, run_id, client, judge, annotat
     present = {doc.dataset for doc in documents}
     if present != set(datasets):
         raise ValueError("Requested datasets are absent from prepared data.")
+    for name in datasets:
+        expected = config.datasets[name].sha256
+        if expected is not None:
+            prepared = [source["sha256"] for source in manifest["sources"][name]]
+            if prepared != [expected]:
+                raise ValueError(f"{name}: prepared data does not use the configured test set.")
     if manifest["inputs"]["language"] != annotator.signature:
         raise ValueError("Language model or processing rules differ from prepared data.")
     by_id = {doc.id: doc for doc in documents}
@@ -119,12 +129,15 @@ async def evaluate_all(config, documents, cases, root, client, judge, annotator)
     if saved.keys() - {doc.id for doc in documents}:
         raise ValueError("Unexpected anonymization response IDs.")
     for index, document in enumerate(documents, 1):
+        endpoint = config.system.endpoints.anonymize.replace(
+            "{dataset}", quote(document.dataset, safe="")
+        )
         row = await request_saved(
             client,
             anon_path,
             saved,
             document.id,
-            operation_url(config.system.base_url, config.system.endpoints.anonymize),
+            operation_url(config.system.base_url, endpoint),
             {"text": document.text},
         )
         response, error = parse_response(row, AnonymizedDocument)

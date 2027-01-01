@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from schemas.documents import AnonymizedDocument, StrictModel
+from schemas.documents import AnonymizedDocument, B2Fallback, StrictModel
 
 
 class Span(StrictModel):
@@ -61,6 +61,7 @@ class HTTPResult(StrictModel):
     http_status: int | None
     response_body: str | None
     error: str | None
+    b2_error: B2Fallback | None = None
 
 
 class JudgeResult(StrictModel):

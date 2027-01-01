@@ -1,4 +1,4 @@
-# LLM Anonymization Baseline
+# Reversible Anonymization Service
 
 ## Purpose
 
@@ -17,19 +17,16 @@ It does not mean irreversible removal of information or encryption.
 | Anonymization | One document's text | Transformed text and restoration metadata |
 | Restoration | Text containing markers and its metadata | Restored text |
 
-One configured LLM performs both operations with separate English instructions.
-The service sends the complete document in one generation request. It checks
-formats and selected consistency conditions around the model's result.
-
-The baseline intentionally leaves entity detection, replacement, and contextual
-restoration to the LLM. There is no separate rules-based detector or deterministic
-replacement engine. This makes model behavior the starting point for comparing
-future implementations under the same [API contract](API.md).
+Anonymization combines the outputs of three RuBERT models with the B2
+language-model detector. The service selects compatible spans and builds their
+markers and mapping. Restoration handles exact identifiers deterministically
+and calls the configured LLM for categories that may need inflection. Both
+operations share the [document contract](API.md) with the LLM baseline.
 
 ## Text Behavior
 
-The anonymization prompt requests changes only to protected values. Other
-content, formatting, whitespace, and the original language should remain intact.
+Anonymization applies replacements to exact source substrings. Content, formatting,
+and whitespace outside the selected spans are preserved.
 Restoration may adjust a name's grammatical form to the new sentence while
 preserving the underlying identity. Exact identifiers such as phone numbers
 should retain their original spelling.
@@ -41,10 +38,10 @@ not rejected merely because they are absent from the mapping.
 
 - Each request contains one text document, already extracted into a JSON string.
 - Metadata belongs to that document and is retained by the caller.
-- Requests do not share document history, entity state, or a mapping store.
-- The service does not call a separate task-solving model after anonymization.
-- File extraction, batching, chunking, and cross-document identity tracking are
-  not implemented.
+- RuBERT processes long documents in overlapping token windows. B2 receives
+  the whole document in one generation request.
+- The caller supplies masked text to any task-solving model, then sends its
+  response and the corresponding metadata for restoration.
 
 Inputs and metadata are sent to the configured LiteLLM gateway. The service
 itself does not persist document contents or mappings. Gateway storage and

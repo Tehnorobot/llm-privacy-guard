@@ -33,6 +33,5 @@ evaluation:
     - CREDIT_CARD
     - IP_ADDRESS
     - TOKEN
-  request_timeout_seconds: 600
   prepared_data_dir: data/evaluation_smoke
   artifacts_dir: artifacts/evaluation_smoke
