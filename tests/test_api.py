@@ -8,6 +8,8 @@ from openai import AsyncOpenAI
 
 from api.app import create_app
 from models.llms.litellm_model import LiteLLM
+from schemas.documents import B2_FALLBACK_HEADER
+from services import hybrid_guard
 
 
 def metadata(original="John Smith"):
@@ -17,7 +19,16 @@ def metadata(original="John Smith"):
 
 
 @pytest.fixture
-def api():
+def api(monkeypatch, ner_checkpoints):
+    class EmptyDetector:
+        def __init__(self, path, max_length, stride, device):
+            pass
+
+        def detect(self, text):
+            return []
+
+    monkeypatch.setattr(hybrid_guard, "RuBERTDetector", EmptyDetector)
+
     @contextmanager
     def open_api(results):
         calls = []
@@ -159,10 +170,9 @@ def test_invalid_requests_do_not_call_model(api, path, payload):
 def test_invalid_anonymization_results_are_not_returned(api, output):
     with api([output]) as (client, _):
         response = client.post("/v1/anonymize", json={"text": "John Smith"})
-        assert response.status_code == 502
-        assert response.json()["error"]["code"] == "INVALID_LLM_RESPONSE"
-        assert "secret-provider-output" not in response.text
-        assert "Invented Name" not in response.text
+        assert response.status_code == 200
+        assert response.headers[B2_FALLBACK_HEADER] == "invalid_response"
+        assert response.json() == {"text": "John Smith", "metadata": {"mapping": {}}}
 
 
 def test_existing_marker_is_skipped_and_new_marker_number_is_used(api):
@@ -189,7 +199,9 @@ def test_llm_cannot_drop_or_change_unknown_markers(api, result):
 def test_upstream_failures_do_not_expose_provider_response(api, status):
     failure = httpx.Response(status, json={"error": {"message": "secret-provider-output"}})
     with api([failure]) as (client, calls):
-        response = client.post("/v1/anonymize", json={"text": "document"})
+        response = client.post(
+            "/v1/deanonymize", json={"text": "<PERSON_1>", "metadata": metadata()}
+        )
         assert response.status_code == 502
         assert response.json()["error"]["code"] == "LLM_REQUEST_FAILED"
         assert "secret-provider-output" not in response.text
@@ -205,7 +217,9 @@ def test_upstream_failures_do_not_expose_provider_response(api, status):
 )
 def test_connection_errors(api, failure, status, code):
     with api([failure]) as (client, calls):
-        response = client.post("/v1/anonymize", json={"text": "document"})
+        response = client.post(
+            "/v1/deanonymize", json={"text": "<PERSON_1>", "metadata": metadata()}
+        )
         assert response.status_code == status
         assert response.json()["error"]["code"] == code
         assert "private endpoint" not in response.text
@@ -226,8 +240,8 @@ def test_truncated_or_reasoning_only_response_is_rejected(api, choice):
     reply = httpx.Response(200, json={"choices": [{"index": 0, **choice}]})
     with api([reply]) as (client, _):
         response = client.post("/v1/anonymize", json={"text": "document"})
-        assert response.status_code == 502
-        assert response.json()["error"]["code"] == "INVALID_LLM_RESPONSE"
+        assert response.status_code == 200
+        assert response.headers[B2_FALLBACK_HEADER] == "invalid_response"
 
 
 def test_large_document_is_sent_whole_once(api):
@@ -251,6 +265,8 @@ def test_large_document_is_sent_whole_once(api):
 )
 def test_malformed_success_response_from_gateway(api, envelope):
     with api([httpx.Response(200, json=envelope)]) as (client, _):
-        response = client.post("/v1/anonymize", json={"text": "document"})
+        response = client.post(
+            "/v1/deanonymize", json={"text": "<PERSON_1>", "metadata": metadata()}
+        )
         assert response.status_code == 502
         assert response.json()["error"]["code"] == "INVALID_LLM_RESPONSE"

@@ -6,9 +6,12 @@
 |---|---|---|
 | Application entry | [main.py](../main.py) | Expose the ASGI application |
 | HTTP boundary | [api/app.py](../api/app.py) | Validate incoming models, dispatch operations, translate errors |
-| Document operations | [services/privacy_guard.py](../services/privacy_guard.py) | Select instructions, parse results, check document consistency |
+| Hybrid anonymization | [services/hybrid_guard.py](../services/hybrid_guard.py) | Run the RuBERT ensemble and B2 detector, select a mask, return NER on B2 failure |
+| Span selection | [services/span_selection.py](../services/span_selection.py) | Combine model proposals using field evidence and compatible coverage |
+| B2 and restoration | [services/privacy_guard.py](../services/privacy_guard.py) | Validate detected values, apply masks, restore markers |
+| Local NER inference | [models/rubert.py](../models/rubert.py) | Load the three RuBERT checkpoints and infer spans over token windows |
 | Shared inference client | [models/llms/litellm_model.py](../models/llms/litellm_model.py) | Send asynchronous generation requests for the service, judge, and transformer; validate completion structure |
-| Runtime settings | [models/config.py](../models/config.py) | Read the gateway address, key, and model name |
+| Runtime settings | [models/config.py](../models/config.py) | Read LiteLLM and local checkpoint settings |
 | Instructions | [prompts](../prompts) | Define anonymization and restoration behavior |
 | Shared contracts | [schemas/documents.py](../schemas/documents.py) | Define document, marker, and metadata formats |
 
@@ -16,14 +19,9 @@
 
 ```text
 HTTP request
-  -> TextDocument or AnonymizedDocument validation
-  -> PrivacyGuard.anonymize() or PrivacyGuard.deanonymize()
-  -> PrivacyGuard._generate(): prompt + output schema + input document
-  -> LiteLLM.generate(): asynchronous Chat Completions call
-  -> completion structure and finish-reason validation
-  -> output JSON model validation
-  -> operation-specific consistency checks
-  -> JSON response
+  /v1/anonymize -> TextDocument -> RuBERT ensemble + B2
+                                -> span selection -> text + mapping
+  /v1/deanonymize -> AnonymizedDocument -> marker restoration -> text
 ```
 
 The HTTP layer does not replace document fragments. The service layer does not
@@ -34,8 +32,11 @@ it does not depend on the document schemas or choose protection categories.
 ## Lifecycle and Shared State
 
 `create_app()` defines the application lifecycle. Startup creates one `LiteLLM`
-instance and one `PrivacyGuard` using it. The guard is kept in application state;
-shutdown closes the SDK client.
+client and its `PrivacyGuard`. With a configured checkpoint directory it also
+creates a `HybridGuard` and checks the checkpoint files. The first anonymization
+loads the three models, which are reused for later requests. RuBERT inference runs
+in a worker thread and is serialized per process. The B2 request can progress
+while the local models run. Shutdown closes the SDK client.
 
 The model client is shared across requests, but input text and metadata are
 local to each call. A generation contains two messages: one system instruction
@@ -56,8 +57,9 @@ not itself create a network connection. See [Model configuration](CONFIGURATION.
 4. The guard applies checks specific to anonymization or restoration.
 5. HTTP handlers map known failures to fixed public error responses.
 
-There is no automatic retry, alternate-model selection, output repair, or
-multi-call orchestration. A valid operation makes one generation request.
+Anonymization makes one B2 generation request and falls back to the NER mask
+on B2 failure. Contextual restoration makes one generation request. Exact
+identifier restoration uses local substitutions.
 Detailed algorithms are described in [Processing workflows](WORKFLOWS.md).
 
 ## Independent Evaluation and Transformation

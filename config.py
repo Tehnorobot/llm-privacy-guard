@@ -100,7 +100,7 @@ class EvaluationSettings(Settings):
         default_factory=lambda: ["prepared", "service"]
     )
     language_processing: LanguageProcessing = Field(default_factory=LanguageProcessing)
-    request_timeout_seconds: float = Field(default=600, gt=0)
+    request_timeout_seconds: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     prepared_data_dir: Path
     prepared_cases: Path | None = None
     artifacts_dir: Path

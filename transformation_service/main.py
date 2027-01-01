@@ -27,7 +27,6 @@ def create_app(model=None, settings=None) -> FastAPI:
                 base_url=address,
                 api_key=key,
                 temperature=configured.model.temperature,
-                timeout=600,
             )
         else:
             active_model = model

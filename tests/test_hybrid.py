@@ -17,26 +17,23 @@ TEXT = "John Smith saw Alice Brown. Order 0082. Phone 555-0101. <PERSON_1>"
 
 
 @pytest.fixture
-def hybrid_api(monkeypatch, tmp_path):
-    monkeypatch.setattr(config, "HYBRID_NER_ROOT", str(tmp_path))
-    for path, _, _ in RUBERT_CHECKPOINTS.values():
-        checkpoint = tmp_path / path
-        checkpoint.mkdir(parents=True)
-        for name in ("config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json"):
-            (checkpoint / name).touch()
+def hybrid_api(monkeypatch, ner_checkpoints):
     loaded = []
+    detections = {
+        "redmadrobot": [("John Smith", "PERSON")],
+        "hard_data": [("0082", "ORDER_ID"), ("PERSON", "PERSON")],
+        "russian_pii_66k": [("Omsk", "CITY"), ("Alice", "GIVENNAME")],
+    }
 
     class StubDetector:
         def __init__(self, path, max_length, stride, device):
-            loaded.append((path.relative_to(tmp_path).as_posix(), max_length, stride))
+            relative = path.relative_to(ner_checkpoints)
+            self.source = relative.parts[1]
+            loaded.append((relative.as_posix(), max_length, stride))
 
         def detect(self, text):
             result = []
-            for value, label in (
-                ("John Smith", "PERSON"),
-                ("0082", "ORDER_ID"),
-                ("PERSON", "PERSON"),
-            ):
+            for value, label in detections[self.source]:
                 if value in text:
                     start = text.index(value)
                     result.append(TextSpan(start, start + len(value), label))
@@ -75,7 +72,7 @@ def completion(content):
     )
 
 
-def test_hybrid_combines_disjoint_spans_and_reuses_the_selected_checkpoint(hybrid_api):
+def test_anonymize_uses_both_branches_and_reuses_the_three_checkpoints(hybrid_api):
     make_client, loaded = hybrid_api
     content = json.dumps(
         {
@@ -86,18 +83,21 @@ def test_hybrid_combines_disjoint_spans_and_reuses_the_selected_checkpoint(hybri
             ]
         }
     )
-    path = "/v1/hybrid/hard_data/anonymize"
     with make_client(lambda _: completion(content)) as client:
+        assert client.app.state.hybrid_guard.llm_timeout is None
+        assert set(client.get("/openapi.json").json()["paths"]) == {
+            "/v1/anonymize",
+            "/v1/deanonymize",
+        }
         for _ in range(2):
-            response = client.post(path, json={"text": TEXT + " ИНН 1234567890."})
+            response = client.post("/v1/anonymize", json={"text": TEXT + " Omsk. ИНН 1234567890."})
             assert response.status_code == 200
             assert response.json()["text"] == (
                 "<PERSON_2> saw <PERSON_3>. Order <ORDER_ID_1>. "
-                "Phone 555-0101. <PERSON_1> ИНН <TAX_IDENTIFIER_1>."
+                "Phone <PHONE_1>. <PERSON_1> <CITY_1>. ИНН <TAX_IDENTIFIER_1>."
             )
             assert B2_FALLBACK_HEADER not in response.headers
-        assert client.post("/v1/hybrid/unknown/anonymize", json={"text": TEXT}).status_code == 404
-    assert loaded == [RUBERT_CHECKPOINTS["hard_data"]]
+    assert loaded == list(RUBERT_CHECKPOINTS.values())
 
 
 @pytest.mark.parametrize(
@@ -111,8 +111,8 @@ def test_hybrid_combines_disjoint_spans_and_reuses_the_selected_checkpoint(hybri
 )
 def test_valid_ner_mask_is_returned_on_b2_failure(hybrid_api, monkeypatch, failure, reason):
     make_client, _ = hybrid_api
-    timeout = "0.01" if failure == "timeout" else "2"
-    monkeypatch.setattr(config, "HYBRID_LLM_TIMEOUT_SECONDS", timeout)
+    if failure == "timeout":
+        monkeypatch.setattr(config, "HYBRID_LLM_TIMEOUT_SECONDS", "0.01")
 
     async def handle(request):
         if failure == "timeout":
@@ -124,9 +124,32 @@ def test_valid_ner_mask_is_returned_on_b2_failure(hybrid_api, monkeypatch, failu
         return httpx.Response(502, json={"error": {"message": "unavailable"}})
 
     with make_client(handle) as client:
-        response = client.post("/v1/hybrid/redmadrobot/anonymize", json={"text": TEXT})
+        response = client.post("/v1/anonymize", json={"text": TEXT})
         assert response.status_code == 200
         assert response.headers[B2_FALLBACK_HEADER] == reason
         assert response.json()["text"] == (
             "<PERSON_2> saw Alice Brown. Order <ORDER_ID_1>. Phone 555-0101. <PERSON_1>"
         )
+
+
+def test_restoration_remains_available_without_ner_configuration(hybrid_api, monkeypatch):
+    make_client, loaded = hybrid_api
+    monkeypatch.setattr(config, "HYBRID_NER_ROOT", None)
+
+    def unexpected_request(_):
+        pytest.fail("The gateway must not be called for either request.")
+
+    with make_client(unexpected_request) as client:
+        response = client.post("/v1/anonymize", json={"text": TEXT})
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "NER_UNCONFIGURED"
+        response = client.post(
+            "/v1/deanonymize",
+            json={
+                "text": "Call <PHONE_1>. <UNKNOWN_8>",
+                "metadata": {"mapping": {"<PHONE_1>": {"original": "555-0101", "type": "PHONE"}}},
+            },
+        )
+        assert response.status_code == 200
+        assert response.json() == {"text": "Call 555-0101. <UNKNOWN_8>"}
+    assert loaded == []

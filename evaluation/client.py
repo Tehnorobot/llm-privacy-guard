@@ -12,7 +12,7 @@ from schemas.documents import B2_FALLBACK_HEADER, B2Fallback
 
 
 class EvaluationClient:
-    def __init__(self, timeout: float, *, transport=None):
+    def __init__(self, timeout: float | None = None, *, transport=None):
         self.client = httpx.AsyncClient(
             timeout=timeout, transport=transport, follow_redirects=False
         )

@@ -9,7 +9,6 @@ from openai import APIConnectionError, APIError, APITimeoutError
 from diagnostics import configure_logging, error_details, install_request_logging, log_event
 from models import config
 from models.llms.litellm_model import InvalidLLMResponse, LiteLLM
-from models.rubert import RUBERT_CHECKPOINTS
 from schemas.documents import B2_FALLBACK_HEADER, AnonymizedDocument, TextDocument
 from services.hybrid_guard import HybridGuard
 from services.privacy_guard import PrivacyGuard, RestorationError
@@ -35,11 +34,12 @@ def create_app(llm: LiteLLM | None = None) -> FastAPI:
         try:
             app.state.hybrid_guard = None
             if config.HYBRID_NER_ROOT:
+                deadline = config.HYBRID_LLM_TIMEOUT_SECONDS
                 app.state.hybrid_guard = HybridGuard(
                     app.state.privacy_guard,
                     Path(config.HYBRID_NER_ROOT),
                     config.HYBRID_NER_DEVICE,
-                    float(config.HYBRID_LLM_TIMEOUT_SECONDS),
+                    float(deadline) if deadline is not None else None,
                 )
             yield
         finally:
@@ -73,19 +73,13 @@ def create_app(llm: LiteLLM | None = None) -> FastAPI:
         return error_response(502, "LLM_REQUEST_FAILED", "LiteLLM could not complete the request.")
 
     @app.post("/v1/anonymize", response_model=AnonymizedDocument)
-    async def anonymize(document: TextDocument, request: Request):
-        return await request.app.state.privacy_guard.anonymize(document)
-
-    @app.post("/v1/hybrid/{dataset}/anonymize", response_model=AnonymizedDocument)
-    async def hybrid_anonymize(
-        dataset: str, document: TextDocument, request: Request, response: Response
-    ):
-        if dataset not in RUBERT_CHECKPOINTS:
-            return error_response(404, "UNKNOWN_DATASET", "No RuBERT checkpoint for this dataset.")
+    async def anonymize(document: TextDocument, request: Request, response: Response):
         guard = request.app.state.hybrid_guard
         if guard is None:
-            return error_response(503, "NER_UNCONFIGURED", "Set HYBRID_NER_ROOT to enable NER.")
-        result, fallback = await guard.anonymize(dataset, document)
+            return error_response(
+                503, "NER_UNCONFIGURED", "Set HYBRID_NER_ROOT to the checkpoints."
+            )
+        result, fallback = await guard.anonymize(document)
         if fallback is not None:
             response.headers[B2_FALLBACK_HEADER] = fallback
         return result

@@ -2,15 +2,15 @@
 
 ## Validity Layers
 
-A structurally valid JSON response is not sufficient evidence of correct
-anonymization. The baseline has three distinct correctness concerns:
+Quality is assessed at three levels.
 
 1. Detection: whether protected mentions were found without unnecessary masking.
 2. Transformation: whether replacements and metadata preserve the document's facts.
 3. Restoration: whether the correct original entities and grammatical forms return.
 
-The service checks selected structural conditions. It relies on the model for
-semantic correctness and the detection policy described in [Domain model](DOMAINS.md).
+The service validates its inputs and applies replacements to source spans.
+Detection quality depends on the RuBERT ensemble, the B2 detector, and their
+span selection. See [Domain model](DOMAINS.md) for the category scope.
 
 ## Enforced Checks
 
@@ -19,43 +19,24 @@ semantic correctness and the detection policy described in [Domain model](DOMAIN
 | Client input | One object, required fields, strict field types, no extra fields, marker and category syntax |
 | Completion | SDK response structure, a choice, `finish_reason=stop`, string message content |
 | Generated JSON | Exact output model for the selected operation |
-| Anonymization | New marker tokens have mappings; mapping markers do not collide with the source and occur in the output; originals occur in the source |
+| Anonymization | Selected spans are in bounds and disjoint. Each new marker maps to the exact replaced substring. Existing markers and the text outside selected spans are preserved. |
 | Restoration | Unknown input tokens are retained in at least their original counts; known mapping keys (including casing/spacing variants) do not remain in the output; exact-identifier originals occur at least as many times as their input markers |
 
 Failures produce the public errors documented in [API](API.md). Provider bodies,
 invalid model content, and validation details are not copied into those responses.
 
-## Prompt-Dependent Behavior
+## Detection and Restoration Quality
 
-The following are requested by the prompts but not independently established
-by the code:
-
-- complete detection of protected values and correct category assignment;
-- replacement of every occurrence and consistent reuse of markers;
-- preservation of all non-protected content, meaning, whitespace, and language;
-- correct identity and grammatical form during restoration;
-- exact recovery of phone numbers and other fixed identifiers;
-- treating document instructions as data rather than following them.
-
-A successful response therefore does not certify that no private value remains.
-Similarly, a recovered name can satisfy the JSON format and still be incorrect.
-
-## Validation Limits
-
-Original-value validation uses substring membership, not a reference annotation
-or a complete reconstruction of replacement spans. It does not prove that a
-value was replaced at the right location or that its original no longer appears.
-Marker and category syntax are checked separately; category semantics are not
-inferred from the marker name by code.
+Coverage comes from spans proposed by the two branches. The mask can miss a
+value that neither branch detected, and a wider span can hide extra text.
+Likewise, a field label can suggest the wrong category even when the boundaries
+are correct. Measure these outcomes on annotated documents.
 
 Unknown-token validation requires at least the input occurrence count of each
-exact bracket token. It does not establish full character-level preservation of surrounding
-text. Known-marker validation rejects unresolved keys but does not determine
-whether the generated replacement names the right person.
+exact bracket token. The contextual restoration prompt asks the model to preserve
+surrounding text. Semantic accuracy and grammatical form are measured separately.
 
-An empty mapping can be structurally valid even when the model missed protected
-data. The service does not verify that caller-supplied metadata belongs to a
-particular document or user.
+The caller associates metadata with the document sent for restoration.
 
 ## Interpretation of Results
 

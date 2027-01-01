@@ -34,25 +34,16 @@ Example response:
 }
 ```
 
-The B2 model returns detected values and their types. The service applies spans
-and builds the mapping from the original text. Each original value must be an
-exact source substring. Newly generated markers must not
-conflict with the source and must have corresponding mapping entries.
-Every mapping key must occur in the result. If no data is hidden, the expected
-result is unchanged text with an empty mapping.
+All three RuBERT models and B2 inspect the same text. The server selects a
+single mask and applies it to the original document. Each `original` is the
+exact substring replaced by its marker. Repeated values with the same type
+reuse a marker, and different original word forms receive separate markers.
+An empty mask returns the source text and an empty `mapping`.
 
-The initial prompt targets names, phone numbers, email and postal addresses,
-dates of birth, personal identifiers, bank accounts, card numbers, IP addresses,
-and access secrets. Ordinary dates, amounts, and public organization names are
-not hidden by themselves. Identical values reuse a marker; different original
-word forms receive separate markers.
-
-### Hybrid Anonymization
-
-`POST /v1/hybrid/{dataset}/anonymize` uses the same JSON request and response.
-The dataset key selects its local RuBERT checkpoint. A successful response based
-only on RuBERT after a B2 failure includes `X-Privacy-Guard-B2-Fallback`.
-See [Hybrid test evaluation](HYBRID_EVALUATION.md) for dataset keys and startup.
+A successful response based on RuBERT after a B2 failure includes
+`X-Privacy-Guard-B2-Fallback`. Its value is `timeout`, `context_length`,
+`invalid_response`, or `upstream_error`. The JSON format is the same for both
+outcomes. See [Processing workflows](WORKFLOWS.md#anonymization) for span selection.
 
 ## Metadata
 
@@ -99,7 +90,8 @@ when they unambiguously match a single mapping key and that exact key does not
 already occur in the text (for example, `< person_1 >` → `<PERSON_1>`). Empty
 texts, documents without known markers, and documents containing only
 exact-identifier markers (`PHONE`, `EMAIL`, `CREDIT_CARD`, `IP_ADDRESS`,
-`PERSONAL_ID`, `BANK_ACCOUNT`, `TOKEN`, `DATE_OF_BIRTH`) are restored
+`PERSONAL_ID`, `BANK_ACCOUNT`, `TOKEN`, `DATE_OF_BIRTH`, `TAX_IDENTIFIER`,
+`BANK_ROUTING_NUMBER`, `ORG_REGISTRATION_ID`) are restored
 deterministically without calling the LLM. When `PERSON`, `ADDRESS`, or custom
 category markers are present, the LLM restores them contextually while exact
 identifiers and unknown markers are verified verbatim. Unknown markers remain
@@ -126,10 +118,11 @@ prove preservation of every character outside replacements.
 | HTTP | Code | Meaning |
 |---|---|---|
 | 422 | `INVALID_REQUEST` | Invalid input fields, types, or metadata, including batch input. |
-| 502 | `INVALID_LLM_RESPONSE` | Invalid gateway structure, invalid JSON, truncation, or failed document consistency checks. |
-| 502 | `LLM_REQUEST_FAILED` | LiteLLM rejected or failed the request, including upstream authentication, quota, or context errors. |
-| 503 | `LLM_UNAVAILABLE` | Connection to LiteLLM failed. |
-| 504 | `LLM_TIMEOUT` | The SDK request timed out. |
+| 503 | `NER_UNCONFIGURED` | Set `HYBRID_NER_ROOT` before calling anonymization. |
+| 502 | `INVALID_LLM_RESPONSE` | A restoration completion failed structure or consistency checks. |
+| 502 | `LLM_REQUEST_FAILED` | LiteLLM failed a restoration request, including authentication, quota, or context errors. |
+| 503 | `LLM_UNAVAILABLE` | A restoration request could not connect to LiteLLM. |
+| 504 | `LLM_TIMEOUT` | The restoration request timed out. |
 
 Error responses omit raw provider bodies and validation details.
 The baseline has no built-in client authentication.

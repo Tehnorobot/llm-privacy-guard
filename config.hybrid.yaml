@@ -6,7 +6,7 @@ system:
   name: llm-ner-hybrid
   base_url: http://127.0.0.1:8000
   endpoints:
-    anonymize: /v1/hybrid/{dataset}/anonymize
+    anonymize: /v1/anonymize
 
 datasets:
   redmadrobot:
@@ -24,6 +24,5 @@ datasets:
 
 evaluation:
   restoration_modes: []
-  request_timeout_seconds: 660
   prepared_data_dir: data/prepared/hybrid-test
   artifacts_dir: artifacts/evaluation-hybrid

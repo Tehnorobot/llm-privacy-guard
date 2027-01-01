@@ -42,7 +42,9 @@ are supplied locally and are never downloaded by the evaluator.
 
 ## Start Services
 
-Start the target implementation separately. For this repository's service:
+Start the target implementation separately. For this repository's service,
+configure [the RuBERT checkpoints and LiteLLM](../README.md#run-the-service)
+before running the following command.
 
 ```bash
 uv run --frozen python main.py
@@ -212,8 +214,8 @@ that address or named environment variable instead.
 
 Start the implementation under test with its own startup command and model
 settings. Its anonymization and restoration API must follow the
-[document contracts](../docs/API.md). For this repository's service, the startup
-command is `uv run --frozen python main.py` with its `LITELLM_MODEL` configured.
+[document contracts](../docs/API.md). For this repository's service, follow
+[the startup instructions](../README.md#run-the-service).
 
 ### 5. Run and Read the Results
 

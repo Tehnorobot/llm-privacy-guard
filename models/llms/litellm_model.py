@@ -28,14 +28,11 @@ class LiteLLM:
             for name, value in (("base_url", base_url), ("api_key", api_key)):
                 if value is None or not value.strip():
                     raise RuntimeError(f"{name} is not set.")
-            options = {}
-            if timeout is not None:
-                options["timeout"] = timeout
             client = AsyncOpenAI(
                 base_url=base_url,
                 api_key=api_key,
+                timeout=timeout,
                 max_retries=0,
-                **options,
             )
         self.client = client
         self.model_name = model_name

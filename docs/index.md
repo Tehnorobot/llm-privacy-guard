@@ -5,7 +5,7 @@ pipeline, and the masked-text transformation service.
 
 ## Reading Order
 
-1. [Baseline](BASELINE.md): the problem, supported operations, and scope.
+1. [Service overview](BASELINE.md): the problem, supported operations, and scope.
 2. [Domain model](DOMAINS.md): documents, protected values, markers, and mappings.
 3. [Architecture](ARCHITECTURE.md): components, dependencies, and lifecycle.
 4. [Processing workflows](WORKFLOWS.md): how each operation transforms a document.
